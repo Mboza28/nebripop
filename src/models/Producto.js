@@ -66,5 +66,5 @@ const Producto = sequelize.define('Producto', {
   timestamps: false
 });
 
-module.exports = Producto
+module.exports = Producto;
 
