@@ -30,8 +30,8 @@ const PuntoEncuentro = sequelize.define('PuntoEncuentro', {
       min: -180,
       max: 180
     }
-  }
-}, {
+  },
+},{
   tableName: 'Punto_encuentro',
   timestamps: false
 });
