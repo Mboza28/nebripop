@@ -75,7 +75,7 @@ async function mostrarUsuariosBloqueadosPerfil(req, res, next){
 async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
     try{
         const tickets = await buscarTicketsSoporteUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok:true}, next)
+        return res.status(200).json({ok:true}, tickets)
     }catch (error){
         return next(error)
     }
@@ -85,7 +85,7 @@ async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
 async function mostrarTransaccionUsuarioPerfil(req, res, next){
     try{
         const transacciones = await buscarTransaccionUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok:true}, next)
+        return res.status(200).json({ok:true}, transacciones)
     }catch (error){
         return next(error)
     }
