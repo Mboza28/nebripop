@@ -1,7 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../bbdd/conect');
 
-
 const Valoracion = sequelize.define('Valoracion', {
     valoracion_id:{
         type:DataTypes.UUID,
