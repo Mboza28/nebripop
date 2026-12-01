@@ -5,7 +5,7 @@ const sequelize = require('../bbdd/conect');
 const Reembolso = sequelize.define('Reembolso', {
     reembolso_id:{
         type:DataTypes.UUID,
-        defaultValues: DataTypes.UUIDV4,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true
     },
     transaccion_id:{
@@ -13,21 +13,24 @@ const Reembolso = sequelize.define('Reembolso', {
         allowNull: false
     },
     importe:{
-        type: DataTipes.Decimal(5,2),
+        type: DataTypes.DECIMAL(10,2),
         allowNull: false
     },
     estado:{
-        type: DataTypes.Enum('Solicitado', 'Aprovado', 'Rechazado'),
-        defaultValue: 'pendiente'
+        type: DataTypes.ENUM('Solicitado', 'Aprobado', 'Rechazado'),
+        defaultValue: 'Solicitado'
     },
     motivo:{
-        type: DataTypes.String(200),
+        type: DataTypes.STRING(200),
         allowNull: false
     },
     fecha:{
          type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
-    }
+    },
+}, {
+    tableName: 'Reembolso',
+    timestamps: false
+});
 
-
-})
+module.exports = Reembolso;

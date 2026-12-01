@@ -3,9 +3,9 @@ const sequelize = require('../bbdd/conect');
 
 
 const TicketSoporte = sequelize.define('TicketSoporte', {
-    TicketSoporte_id:{
+    ticket_soporte_id:{
         type:DataTypes.UUID,
-        defaultValues: DataTypes.UUIDV4,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true
     },
     transaccion_id:{
@@ -18,10 +18,15 @@ const TicketSoporte = sequelize.define('TicketSoporte', {
     },
     usuario_administrador_id:{
         type: DataTypes.UUID,
-        allowNull: false
+        allowNull: true
     },
     fecha:{
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
-    }
-})
+    },
+},{
+    tableName: 'TicketSoporte',
+    timestamps: false
+});
+
+module.exports = TicketSoporte;

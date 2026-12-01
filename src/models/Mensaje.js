@@ -16,7 +16,7 @@ const Mensaje = sequelize.define('Mensaje', {
         allowNull: false
     },
     contenido:{
-        type: DataTypes.STRING,
+        type: DataTypes.TEXT,
         allowNull: false
     },
     leido:{
@@ -26,10 +26,10 @@ const Mensaje = sequelize.define('Mensaje', {
     fecha_envio:{
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
-    }
+    },
 }, {
-  tableName: 'Mensaje',
-  timestamps: false
+    tableName: 'Mensaje',
+    timestamps: false
 });
 
 module.exports = Mensaje;

@@ -5,7 +5,7 @@ const sequelize = require('../bbdd/conect');
 const Factura = sequelize.define('Factura', {
     factura_id:{
         type: DataTypes.UUID,
-        defaultValues: DataTypes.UUIDV4,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true
 
     },
@@ -14,15 +14,16 @@ const Factura = sequelize.define('Factura', {
         allowNull: false
     },
     importe:{
-        type: DataTipes.Decimal(5,2),
+        type: DataTypes.DECIMAL(10,2),
         allowNull: false
     },
     fecha:{
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
-    }
+    },
+}, {
+    tableName: 'Factura',
+    timestamps: false
+});
 
-
-
-
-})
+module.exports = Factura;

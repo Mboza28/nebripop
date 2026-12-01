@@ -20,7 +20,7 @@ const Usuario = sequelize.define('Usuario', {
     allowNull: false
   },
   nombre_usuario: {
-    type: DataTypes.STRING(150),
+    type: DataTypes.STRING(50),
     allowNull: false,
     unique: true
   },
@@ -65,8 +65,8 @@ const Usuario = sequelize.define('Usuario', {
     type: DataTypes.BOOLEAN,
     allowNull: false,
     defaultValue: false
-  }
-}, {
+  },
+},{
   tableName: 'Usuario',
   timestamps: false
 });

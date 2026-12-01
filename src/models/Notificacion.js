@@ -12,11 +12,11 @@ const Notificacion = sequelize.define('Notificacion', {
         allowNull: false
     },
     tipo:{
-        type: DataTypes.ENUM('soporte', 'sistema'),
+        type: DataTypes.ENUM('soporte', 'sistema','transaccion','mensaje','logro'),
         allowNull: false
     },
     contenido:{
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(500),
         allowNull: false
     },
     leido:{
@@ -26,10 +26,10 @@ const Notificacion = sequelize.define('Notificacion', {
     creada_en:{
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
-    }
+    },
 }, {
-  tableName: 'Notificacion',
-  timestamps: false
+    tableName: 'Notificacion',
+    timestamps: false
 });
 
 module.exports = Notificacion;

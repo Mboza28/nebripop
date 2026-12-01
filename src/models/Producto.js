@@ -12,7 +12,7 @@ const Producto = sequelize.define('Producto', {
     allowNull: false,
   },
   descripcion: {
-    type: DataTypes.STRING(200),
+    type: DataTypes.STRING(500),
     allowNull: false
   },
   precio: {
@@ -35,7 +35,6 @@ const Producto = sequelize.define('Producto', {
   vendedor_id: {
     type: DataTypes.UUID,
     allowNull: false,
-    unique: false
   },
   categoria_id: {
     type: DataTypes.UUID,
@@ -60,8 +59,8 @@ const Producto = sequelize.define('Producto', {
    fecha_publi: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW
-  }
-}, {
+  },
+},{
   tableName: 'Producto',
   timestamps: false
 });

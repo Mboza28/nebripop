@@ -22,10 +22,10 @@ const Conversacion = sequelize.define('Conversacion', {
     creada_en:{
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
-    }
-}, {
-  tableName: 'Conversacion',
-  timestamps: false
+    },
+},{
+    tableName: 'Conversacion',
+    timestamps: false
 });
 
 module.exports = Conversacion

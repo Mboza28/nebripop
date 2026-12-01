@@ -10,6 +10,7 @@ const Categoria = sequelize.define('Categoria', {
   nombre: {
     type: DataTypes.STRING(200),
     allowNull: false,
+    unique: true
   },
   imagen_url: {
     type: DataTypes.STRING(200),
@@ -24,4 +25,4 @@ const Categoria = sequelize.define('Categoria', {
   timestamps: false
 });
 
-module.exports = Categoria
+module.exports = Categoria;

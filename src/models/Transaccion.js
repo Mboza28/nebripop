@@ -46,8 +46,8 @@ const Transaccion = sequelize.define('Transaccion', {
   fecha: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW
-  }
-}, {
+  },
+},{
   tableName: 'Transaccion',
   timestamps: false
 });

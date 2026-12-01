@@ -19,10 +19,10 @@ const Logro = sequelize.define('Logro', {
     icono_url:{
         type: DataTypes.STRING,
         allowNull: false
-    }
-}, {
-  tableName: 'Logro',
-  timestamps: false
+    },
+},{
+    tableName: 'Logro',
+    timestamps: false
 });
 
 module.exports = Logro;
