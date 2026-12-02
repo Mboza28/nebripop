@@ -1,6 +1,6 @@
 const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario,
     buscarProductosFavoritos, buscarChatUsuario, buscarUsuariosBloqueados, buscarTicketsSoporteUsuario,
-buscarTransaccionUsuario} = require('../queries/user.queries');
+    buscarTransaccionUsuario} = require('../queries/user.queries');
 
 async function showProfile(req, res, next) {
   try {
@@ -16,47 +16,46 @@ async function showProfile(req, res, next) {
   }
 }
 
-async function mostrarValoracionesPerfil(req, res, next){
+async function showReviewsUser(req, res, next){
     try{
-        const valoraciones = await buscarValoracionesUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok: true, valoraciones});
+        const scores = await buscarValoracionesUsuario(req.usuario.usuario_id);
+        return res.status(200).json({ok: true, scores});
     }catch (error){
         return next(error);
     }
 }
 
-async function mostrarLogrosPerfil(req, res, next){
+async function showAchievements(req, res, next){
     try{
-        const logros = await buscarLogrosUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok: true, logros})
+        const achievements = await buscarLogrosUsuario(req.usuario.usuario_id);
+        return res.status(200).json({ok: true, achievements})
+    }catch (error){
+        return next(error);
+    }
+}
+
+async function showBlockedUsers(req, res, next){
+    try{
+        const bloqueados = await buscarUsuariosBloqueados(req.usuario.usuario_id);
+        return res.status(200).json({ok:true, bloqueados})
     }catch (error){
         return next(error);
     }
 }
 
 async function mostrarProductosfavoritosPerfil (req, res, next){
-try{
-    const favoritos = await buscarProductosFavoritos(req.usuario.usuario_id);
-    return res.status(200).json({ok:true, favoritos})
-}catch (error){
-    return next(error);
-}
-}
-
-
-async function mostrarChatPerfil(req, res, next){
     try{
-        const chats = await buscarChatUsuario(req.usuario.usuario_id); 
-        return res.statu(200).json({ok:true, chats})
+        const favoritos = await buscarProductosFavoritos(req.usuario.usuario_id);
+        return res.status(200).json({ok:true, favoritos})
     }catch (error){
         return next(error);
     }
 }
 
-async function mostrarUsuariosBloqueadosPerfil(req, res, next){
+async function mostrarChatPerfil(req, res, next){
     try{
-        const bloqueados = await buscarUsuariosBloqueados(req.usuario.usuario_id);
-        return res.status(200).json({ok:true, bloqueados})
+        const chats = await buscarChatUsuario(req.usuario.usuario_id); 
+        return res.statu(200).json({ok:true, chats})
     }catch (error){
         return next(error);
     }
@@ -71,7 +70,6 @@ async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
     }
 }
 
-
 async function mostrarTransaccionUsuarioPerfil(req, res, next){
     try{
         const transacciones = await buscarTransaccionUsuario(req.usuario.usuario_id);
@@ -81,5 +79,5 @@ async function mostrarTransaccionUsuarioPerfil(req, res, next){
     }
 }
 
-module.exports = { showProfile, showProductsProfile, mostrarValoracionesPerfil, mostrarLogrosPerfil, mostrarProductosfavoritosPerfil,
-    mostrarChatPerfil, mostrarUsuariosBloqueadosPerfil, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};
+module.exports = { showProfile, showReviewsUser, showAchievements, mostrarProductosfavoritosPerfil,
+    mostrarChatPerfil, showBlockedUsers, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};

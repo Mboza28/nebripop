@@ -4,4 +4,4 @@ const { showProductsProfile } = require('../controllers/product.controller');
 
 const router = express.Router();
 
-router.get('/perfil/productos', verifyToken, showProductsProfile);
+router.get('/me', verifyToken, showProductsProfile);
