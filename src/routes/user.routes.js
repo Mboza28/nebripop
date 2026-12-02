@@ -1,8 +1,10 @@
 const express = require('express');
 const {verificarToken} = require('../middlewares/auth.middleware');
-const {mostrarPerfil, mostrarProductosPerfil, mostrarValoracionesPerfil, mostrarLogrosPerfil,
+const {
+    mostrarPerfil, mostrarProductosPerfil, mostrarValoracionesPerfil, mostrarLogrosPerfil,
     mostrarProductosfavoritosPerfil, mostrarChatPerfil, mostrarUsuariosBloqueadosPerfil,
-    mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil} = require('../controllers/user.controller');
+    mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil
+    } = require('../controllers/user.controller');
 
 const router = express.Router();
 
