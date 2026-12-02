@@ -18,7 +18,7 @@ router.delete('/me/blocked', verifyToken, /**FALTA AÑADIR BORRADO DE UN BLOQUEA
 
 router.get('/me/achievements', verifyToken, showAchievements);
 
-router.get('/:id/reviews', verifyToken, showReviewsUser);
+router.get('/:id/reviews', showReviewsUser);
 
 //router.get('/perfil/favoritos', verifyToken, mostrarProductosfavoritosPerfil); ESTO LO MIGRA HUGO
 

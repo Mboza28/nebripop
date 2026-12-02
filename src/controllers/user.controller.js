@@ -1,6 +1,10 @@
-const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario,
-    buscarProductosFavoritos, buscarChatUsuario, buscarUsuariosBloqueados, buscarTicketsSoporteUsuario,
-    buscarTransaccionUsuario} = require('../queries/user.queries');
+const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario, buscarProductosFavoritos, 
+    buscarChatUsuario, buscarUsuariosBloqueados, buscarTicketsSoporteUsuario, buscarTransaccionUsuario
+} = require('../queries/user.queries');
+
+// Validación rápida de UUID v4 / formato UUID estándar
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function showProfile(req, res, next) {
   try {
@@ -17,8 +21,17 @@ async function showProfile(req, res, next) {
 }
 
 async function showReviewsUser(req, res, next){
+    
     try{
-        const scores = await buscarValoracionesUsuario(req.usuario.usuario_id);
+        const { id } = req.params;
+
+        if (!UUID_REGEX.test(id)) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El ID de usuario no es válido.',
+        });
+    }
+        const scores = await buscarValoracionesUsuario(id);
         return res.status(200).json({ok: true, scores});
     }catch (error){
         return next(error);
