@@ -1,30 +1,30 @@
 const jwt = require('jsonwebtoken');
 
-const nombre_cookie = 'nebripop_token';
-const jwt_secreta = 'contraseñasupersecret';
+const cookie_name = 'nebripop_token';
+const secret_jwt = 'contraseñasupersecret';
 
-function extraerTokenDesdeCookies(req) {
-  if (req.cookies && req.cookies[nombre_cookie]) {
-    return req.cookies[nombre_cookie];
+function extractTokenFromCookies(req) {
+  if (req.cookies && req.cookies[cookie_name]) {
+    return req.cookies[cookie_name];
   }
 
-  const cabeceraCookie = req.headers && req.headers.cookie;
+  const cookieHeader = req.headers && req.headers.cookie;
   if (!cabeceraCookie) return null;
 
-  const partes = cabeceraCookie.split(';');
-  for (const parte of partes) {
-    const [clave, ...resto] = parte.trim().split('=');
-    if (clave === nombre_cookie) {
-      return decodeURIComponent(resto.join('='));
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const [key, ...rest] = part.trim().split('=');
+    if (key === cookie_name) {
+      return decodeURIComponent(rest.join('='));
     }
   }
 
   return null;
 }
 
-function verificarToken(req, res, next) {
+function verifyToken(req, res, next) {
   try {
-    const token = extraerTokenDesdeCookies(req);
+    const token = extractTokenFromCookies(req);
 
     if (!token) {
       return res.status(401).json({
@@ -33,7 +33,7 @@ function verificarToken(req, res, next) {
       });
     }
 
-    const payload = jwt.verify(token, jwt_secreta);
+    const payload = jwt.verify(token, secret_jwt);
 
     req.usuario = {
       usuario_id: payload.sub,
@@ -62,16 +62,16 @@ function verificarToken(req, res, next) {
   }
 }
 
-function autorizarRoles(...rolesPermitidos) {
+function authRol(...allowedRoles) {
   return (req, res, next) => {
     if (!req.usuario) {
       return res.status(401).json({
         ok: false,
-        mensaje: 'No autenticado.',
+        mensaje: 'No autenticado.'
       });
     }
 
-    if (!rolesPermitidos.includes(req.usuario.rol)) {
+    if (!allowedRoles.includes(req.usuario.rol)) {
       return res.status(403).json({
         ok: false,
         mensaje: 'No tienes permisos para realizar esta acción.'
@@ -83,6 +83,6 @@ function autorizarRoles(...rolesPermitidos) {
 }
 
 module.exports = {
-  verificarToken,
-  autorizarRoles
+  verifyToken,
+  authRol
 };

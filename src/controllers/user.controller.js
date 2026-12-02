@@ -1,26 +1,16 @@
-const { buscarUsuarioPorId, buscarProductosPorUsuario, buscarValoracionesUsuario, buscarLogrosUsuario,
+const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario,
     buscarProductosFavoritos, buscarChatUsuario, buscarUsuariosBloqueados, buscarTicketsSoporteUsuario,
-buscarTransaccionUsuario} = require('../queries/usuario.queries');
+buscarTransaccionUsuario} = require('../queries/user.queries');
 
-async function mostrarPerfil(req, res, next) {
+async function showProfile(req, res, next) {
   try {
-    const usuario = await buscarUsuarioPorId(req.usuario.usuario_id);
+    const user = await buscarUsuarioPorId(req.usuario.usuario_id);
 
-    if (!usuario) {
+    if (!user) {
       return res.status(404).json({ ok: false, mensaje: 'Usuario no encontrado' });
     }
 
-    return res.status(200).json({ ok: true, usuario });
-  } catch (error) {
-    return next(error);
-  }
-}
-
-async function mostrarProductosPerfil(req, res, next) {
-  try {
-    const productos = await buscarProductosPorUsuario(req.usuario.usuario_id);
-
-    return res.status(200).json({ ok: true, productos });
+    return res.status(200).json({ ok: true, user });
   } catch (error) {
     return next(error);
   }
@@ -91,5 +81,5 @@ async function mostrarTransaccionUsuarioPerfil(req, res, next){
     }
 }
 
-module.exports = { mostrarPerfil, mostrarProductosPerfil, mostrarValoracionesPerfil, mostrarLogrosPerfil, mostrarProductosfavoritosPerfil,
+module.exports = { showProfile, showProductsProfile, mostrarValoracionesPerfil, mostrarLogrosPerfil, mostrarProductosfavoritosPerfil,
     mostrarChatPerfil, mostrarUsuariosBloqueadosPerfil, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};

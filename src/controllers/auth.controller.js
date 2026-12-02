@@ -4,7 +4,7 @@ const {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
   crearUsuario
-} = require('../queries/usuario.queries');
+} = require('../queries/user.queries');
 
 const salt = 10;
 const nombre_cookie = 'nebripop_token';

@@ -2,7 +2,7 @@ const { Op, fn, col } = require('sequelize');
 const { Usuario, Producto, ImagenProducto, Valoracion, Logro, UsuarioLogro, Favorito, Conversacion, Bloqueo,
 TicketSoporte, Transaccion, PuntoEncuentro } = require('../models/asociaciones');
 
-async function buscarUsuarioPorEmail(email, {incluirHash = false} = {}){
+async function buscarUsuarioPorEmail(email, incluirHash = false){
   if (!email) return null;
 
   const emailNormalizado = email.trim().toLowerCase();
@@ -39,28 +39,6 @@ async function buscarUsuarioPorId(usuarioId){
     }
   });
 }
-
-async function buscarProductosPorUsuario(usuarioId){
-  if (!usuarioId) return [];
-
-  return Producto.findAll({
-    where: {
-      vendedor_id: usuarioId
-    },
-    include: [
-      {
-        model: ImagenProducto,
-        as: 'imagenes',
-        attributes: ['url', 'orden'],
-        separate: true,
-        order: [['orden', 'ASC']]
-      }
-    ],
-    order: [['fecha_publi', 'DESC']]
-  });
-}
-
-
 
 async function crearUsuario(datosUsuario){
   const usuarioCreado = await Usuario.create(datosUsuario);
@@ -281,7 +259,6 @@ module.exports = {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
   buscarUsuarioPorId,
-  buscarProductosPorUsuario,
   crearUsuario,
   actualizarHashUsuario,
   buscarValoracionesUsuario,
