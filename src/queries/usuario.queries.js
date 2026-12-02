@@ -1,7 +1,7 @@
 const { Op, fn, col } = require('sequelize');
 const { Usuario } = require('../models/asociaciones');
 
-async function buscarUsuarioPorEmail(email, incluirHash = false){
+async function buscarUsuarioPorEmail(email, {incluirHash = false} = {}){
   if (!email) return null;
 
   const emailNormalizado = email.trim().toLowerCase();

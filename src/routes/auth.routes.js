@@ -2,28 +2,6 @@ const { register, login } = require('../controllers/auth.controller');
 
 const router = express.Router();
 
-const jwt_secreta = "ClaveSecretaToken";
-
-// MIDDLEWARE PARA VERIFICAR SI EL USUARIO ESTÁ YA LOGEADO
-const verificarLogin = (req, res, next) => {
-
-  const token = req.cookies.tokenLogin;
-
-  if (!token){
-    return res.status(401).json({error: 'Acceso Denegado. No se ha encontrado el token de autenticación'});
-  }
-
-  try {
-    const datosToken = jwt.verify(token, jwt_secreta);
-    req.usuario = datosToken;
-    next();
-
-  } catch (error) {
-    res.status(401).json({error: 'Token inválido o expirado.'});
-  }
-}
-
-
 // RUTAS
 
 router.post('/login', login);

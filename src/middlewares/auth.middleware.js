@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 const nombre_cookie = 'nebripop_token';
-const jwt_secreta = 'contraseñasupersecret'
+const jwt_secreta = 'contraseñasupersecret';
 
 function extraerTokenDesdeCookies(req) {
   if (req.cookies && req.cookies[nombre_cookie]) {
@@ -47,14 +47,14 @@ function verificarToken(req, res, next) {
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({
         ok: false,
-        mensaje: 'La sesión ha expirado. Inicia sesión de nuevo.',
+        mensaje: 'La sesión ha expirado. Inicia sesión de nuevo.'
       });
     }
 
     if (error.name === 'JsonWebTokenError' || error.name === 'NotBeforeError') {
       return res.status(401).json({
         ok: false,
-        mensaje: 'Token de sesión inválido.',
+        mensaje: 'Token de sesión inválido.'
       });
     }
 
@@ -74,7 +74,7 @@ function autorizarRoles(...rolesPermitidos) {
     if (!rolesPermitidos.includes(req.usuario.rol)) {
       return res.status(403).json({
         ok: false,
-        mensaje: 'No tienes permisos para realizar esta acción.',
+        mensaje: 'No tienes permisos para realizar esta acción.'
       });
     }
 
@@ -84,5 +84,5 @@ function autorizarRoles(...rolesPermitidos) {
 
 module.exports = {
   verificarToken,
-  autorizarRoles,
+  autorizarRoles
 };
