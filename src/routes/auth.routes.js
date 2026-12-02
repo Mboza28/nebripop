@@ -1,5 +1,5 @@
 const { register, login } = require('../controllers/auth.controller');
-
+const express = require('express')
 const router = express.Router();
 
 // RUTAS
@@ -27,3 +27,4 @@ router.patch('/reset-password', (req, res) => {
   // MANDARLE A LA PANTALLA DE INICIO CON SU ICONO DE PERFIL VISIBLE
 })
 
+module.exports = router;
