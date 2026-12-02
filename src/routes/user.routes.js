@@ -1,7 +1,7 @@
 const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
 const {
-    showProfile, showProductsProfile, mostrarValoracionesPerfil, mostrarLogrosPerfil,
+    showProfile, mostrarValoracionesPerfil, mostrarLogrosPerfil,
     mostrarProductosfavoritosPerfil, mostrarChatPerfil, mostrarUsuariosBloqueadosPerfil,
     mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil
     } = require('../controllers/user.controller');
