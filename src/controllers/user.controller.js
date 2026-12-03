@@ -1,66 +1,65 @@
-const { buscarUsuarioPorId, buscarProductosPorUsuario, buscarValoracionesUsuario, buscarLogrosUsuario,
-    buscarProductosFavoritos, buscarChatUsuario, buscarUsuariosBloqueados, buscarTicketsSoporteUsuario,
-buscarTransaccionUsuario} = require('../queries/usuario.queries');
+const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario, buscarProductosFavoritos, 
+        buscarUsuariosBloqueados, buscarTicketsSoporteUsuario, buscarTransaccionUsuario
+} = require('../queries/user.queries');
 
-async function mostrarPerfil(req, res, next) {
+// Validación rápida de UUID v4 / formato UUID estándar
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function showProfile(req, res, next) {
   try {
-    const usuario = await buscarUsuarioPorId(req.usuario.usuario_id);
+    const user = await buscarUsuarioPorId(req.usuario.usuario_id);
 
-    if (!usuario) {
+    if (!user) {
       return res.status(404).json({ ok: false, mensaje: 'Usuario no encontrado' });
     }
 
-    return res.status(200).json({ ok: true, usuario });
+    return res.status(200).json({ ok: true, user });
   } catch (error) {
     return next(error);
   }
 }
 
-async function mostrarProductosPerfil(req, res, next) {
-  try {
-    const productos = await buscarProductosPorUsuario(req.usuario.usuario_id);
-
-    return res.status(200).json({ ok: true, productos });
-  } catch (error) {
-    return next(error);
-  }
-}
-
-async function mostrarValoracionesPerfil(req, res, next){
+async function showReviewsUser(req, res, next){
+    
     try{
-        const valoraciones = await buscarValoracionesUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok: true, valoraciones});
+        const { id } = req.params;
+
+        if (!UUID_REGEX.test(id)) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El ID de usuario no es válido.',
+        });
+    }
+        const scores = await buscarValoracionesUsuario(id);
+        return res.status(200).json({ok: true, scores});
     }catch (error){
         return next(error);
     }
 }
 
-async function mostrarLogrosPerfil(req, res, next){
+async function showAchievements(req, res, next){
     try{
-        const logros = await buscarLogrosUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok: true, logros})
+        const achievements = await buscarLogrosUsuario(req.usuario.usuario_id);
+        return res.status(200).json({ok: true, achievements})
     }catch (error){
         return next(error);
     }
 }
 
-
-
-
-
-async function mostrarChatPerfil(req, res, next){
-    try{
-        const chats = await buscarChatUsuario(req.usuario.usuario_id); 
-        return res.statu(200).json({ok:true, chats})
-    }catch (error){
-        return next(error);
-    }
-}
-
-async function mostrarUsuariosBloqueadosPerfil(req, res, next){
+async function showBlockedUsers(req, res, next){
     try{
         const bloqueados = await buscarUsuariosBloqueados(req.usuario.usuario_id);
         return res.status(200).json({ok:true, bloqueados})
+    }catch (error){
+        return next(error);
+    }
+}
+
+async function mostrarProductosfavoritosPerfil (req, res, next){
+    try{
+        const favoritos = await buscarProductosFavoritos(req.usuario.usuario_id);
+        return res.status(200).json({ok:true, favoritos})
     }catch (error){
         return next(error);
     }
@@ -75,7 +74,6 @@ async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
     }
 }
 
-
 async function mostrarTransaccionUsuarioPerfil(req, res, next){
     try{
         const transacciones = await buscarTransaccionUsuario(req.usuario.usuario_id);
@@ -85,5 +83,5 @@ async function mostrarTransaccionUsuarioPerfil(req, res, next){
     }
 }
 
-module.exports = { mostrarPerfil, mostrarProductosPerfil, mostrarValoracionesPerfil, mostrarLogrosPerfil, mostrarProductosfavoritosPerfil,
-    mostrarChatPerfil, mostrarUsuariosBloqueadosPerfil, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};
+module.exports = { showProfile, showReviewsUser, showAchievements, mostrarProductosfavoritosPerfil,
+    showBlockedUsers, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};
