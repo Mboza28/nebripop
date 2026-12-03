@@ -1,8 +1,8 @@
 const express = require('express');
 const {verificarToken} = require('../middlewares/auth.middleware');
 const {
-    mostrarPerfil, mostrarProductosPerfil, mostrarValoracionesPerfil, mostrarLogrosPerfil,
-    mostrarProductosfavoritosPerfil, mostrarChatPerfil, mostrarUsuariosBloqueadosPerfil,
+    mostrarPerfil, mostrarProductosPerfil, mostrarValoracionesPerfil, mostrarLogrosPerfil
+    , mostrarChatPerfil, mostrarUsuariosBloqueadosPerfil,
     mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil
     } = require('../controllers/user.controller');
 
@@ -15,8 +15,6 @@ router.get('/perfil/productos', verificarToken, mostrarProductosPerfil);
 router.get('/perfil/valoraciones', verificarToken, mostrarValoracionesPerfil);
 
 router.get('/perfil/logros', verificarToken, mostrarLogrosPerfil)
-
-router.get('/perfil/favoritos', verificarToken, mostrarProductosfavoritosPerfil)
 
 router.get('/perfil/chats', verificarToken, mostrarChatPerfil)
 
