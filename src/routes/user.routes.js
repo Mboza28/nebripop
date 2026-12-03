@@ -1,27 +1,31 @@
 const express = require('express');
-const {verificarToken} = require('../middlewares/auth.middleware');
+const { verifyToken } = require('../middlewares/auth.middleware');
 const {
-    mostrarPerfil, mostrarProductosPerfil, mostrarValoracionesPerfil, mostrarLogrosPerfil
-    , mostrarChatPerfil, mostrarUsuariosBloqueadosPerfil,
-    mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil
-    } = require('../controllers/user.controller');
+    showProfile, showReviewsUser, showAchievements, showBlockedUsers,
+    mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil } = require('../controllers/user.controller');
 
 const router = express.Router();
 
-router.get('/perfil', verificarToken, mostrarPerfil);
+router.get('/me', verifyToken, showProfile);
 
-router.get('/perfil/productos', verificarToken, mostrarProductosPerfil);
+router.put('/me', verifyToken, /**FALTA MODIFICAR PERFIL*/ )
 
-router.get('/perfil/valoraciones', verificarToken, mostrarValoracionesPerfil);
+router.get('/me/blocked', verifyToken, showBlockedUsers);
 
-router.get('/perfil/logros', verificarToken, mostrarLogrosPerfil)
+router.delete('/me', verifyToken, /** FALTA BORRAR EL REGISTRO DE USUARIO*/);
 
-router.get('/perfil/chats', verificarToken, mostrarChatPerfil)
+router.post('/me/blocked', verifyToken, /**FALTA AÑADIR UN BLOQUEADO*/);
 
-router.get('/perfil/bloqueados', verificarToken, mostrarUsuariosBloqueadosPerfil)
+router.delete('/me/blocked', verifyToken, /**FALTA AÑADIR BORRADO DE UN BLOQUEADO */);
 
-router.get('/perfil/tickets-soporte', verificarToken, mostrarTicketsSoporteUsuarioPerfil)
+router.get('/me/achievements', verifyToken, showAchievements);
 
-router.get('/perfil/transacciones', verificarToken, mostrarTransaccionUsuarioPerfil)
+router.get('/:id/reviews', showReviewsUser);
+
+//router.get('/perfil/favoritos', verifyToken, mostrarProductosfavoritosPerfil); ESTO LO MIGRA HUGO
+
+router.get('/perfil/tickets-soporte', verifyToken, mostrarTicketsSoporteUsuarioPerfil);
+
+router.get('/perfil/transacciones', verifyToken, mostrarTransaccionUsuarioPerfil);
 
 module.exports = router;

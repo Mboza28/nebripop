@@ -40,28 +40,6 @@ async function buscarUsuarioPorId(usuarioId){
   });
 }
 
-async function buscarProductosPorUsuario(usuarioId){
-  if (!usuarioId) return [];
-
-  return Producto.findAll({
-    where: {
-      vendedor_id: usuarioId
-    },
-    include: [
-      {
-        model: ImagenProducto,
-        as: 'imagenes',
-        attributes: ['url', 'orden'],
-        separate: true,
-        order: [['orden', 'ASC']]
-      }
-    ],
-    order: [['fecha_publi', 'DESC']]
-  });
-}
-
-
-
 async function crearUsuario(datosUsuario){
   const usuarioCreado = await Usuario.create(datosUsuario);
 
@@ -119,37 +97,6 @@ async function buscarLogrosUsuario (usuarioId){
   });
 }
 
-
-
-async function buscarChatUsuario (usuarioId){
-  if(!usuarioId) return [];
-  return Conversacion.findAll({
-    where:{
-      [Op.or]:[
-        {comprador_id: usuarioId},
-        {vendedor_id: usuarioId}
-      ]
-    },
-    include:[
-      {
-        model: Usuario,
-        as: 'comprador',
-        attributes: ['usuario_id', 'nombre_usuario', 'reputacion', 'verificado']
-      },
-      {
-        model: Usuario,
-        as: 'vendedor',
-        attributes:['usuario_id', 'nombre_usuario', 'reputacion', 'verificado']
-      },
-      {
-        model: Producto,
-        as: 'producto',
-        attributes:['producto_id', 'titulo', 'precio', 'estado_publi']
-      }
-    ],
-    order:[['creada_en', 'DESC']]
-  })
-}
 
 
 async function buscarUsuariosBloqueados(usuarioId){
@@ -259,13 +206,11 @@ module.exports = {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
   buscarUsuarioPorId,
-  buscarProductosPorUsuario,
   crearUsuario,
   actualizarHashUsuario,
   buscarValoracionesUsuario,
   buscarLogrosUsuario,
   buscarProductosFavoritos,
-  buscarChatUsuario,
   buscarUsuariosBloqueados,
   buscarTicketsSoporteUsuario,
   buscarTransaccionUsuario

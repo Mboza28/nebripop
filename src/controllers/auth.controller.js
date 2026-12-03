@@ -4,35 +4,35 @@ const {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
   crearUsuario
-} = require('../queries/usuario.queries');
+} = require('../queries/user.queries');
 
 const salt = 10;
-const nombre_cookie = 'nebripop_token';
-const jwt_secreta = 'clavesupersecret';
+const nombre_cookie = 'nebripop_token'; // ESTO DEBE SER VARIABLE DE ENTORNO
+const jwt_secreta = 'clavesupersecret'; // ESTO DEBE SER VARIABLE DE ENTORNO
 
-function opcionesCookieJWT(){
+function cookieOptionsJWT(){
   return{
     httpOnly: true,
     secure: false,
     sameSite: 'lax',
     maxAge: 24 * 60 * 60 * 1000, // 1 dia 
-    path: '/',
+    path: '/'
   }
 }
 
-function firmarYAdjuntarToken(res, usuario) {
+function signAndAttachToken(res, user) {
   const payload = {
-    sub: usuario.usuario_id,
-    email: usuario.email,
-    nombre_usuario: usuario.nombre_usuario,
-    rol: usuario.rol,
+    sub: user.usuario_id,
+    email: user.email,
+    nombre_usuario: user.nombre_usuario,
+    rol: user.rol
   };
 
   const token = jwt.sign(payload, jwt_secreta, {
-    expiresIn: '1d',
+    expiresIn: '1d'
   });
 
-  res.cookie(nombre_cookie, token, opcionesCookieJWT());
+  res.cookie(nombre_cookie, token, cookieOptionsJWT());
   return token;
 }
 
@@ -40,53 +40,55 @@ async function register(req, res, next) {
   try {
     const { email, nombre_usuario, password } = req.body;
 
+    // ESTO SE PUEDE VALIDAR DESDE EL FRONT CON REQUIRE EN LOS CAMPOS DEL FORM
     if (!email || !nombre_usuario || !password) {
       return res.status(400).json({
         ok: false,
-        mensaje: 'Debes indicar email, nombre_usuario y password.',
+        mensaje: 'Debes indicar email, nombre_usuario y password.'
       });
     }
 
     if (password.length < 8) {
       return res.status(400).json({
         ok: false,
-        mensaje: 'La contraseña debe tener al menos 8 caracteres.',
+        mensaje: 'La contraseña debe tener al menos 8 caracteres.'
+      });
+    }
+    //HASTA AQUI VALIDAMOS EN EL FRONT
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedName = nombre_usuario.trim().toLowerCase();
+
+    const emailExists = await buscarUsuarioPorEmail(normalizedEmail);
+    if (emailExists) {
+      return res.status(409).json({
+        ok: false,
+        mensaje: 'El correo electrónico ya está registrado.'
       });
     }
 
-    const emailNormalizado = email.trim().toLowerCase();
-    const nombreNormalizado = nombre_usuario.trim().toLowerCase();
-
-    const existeEmail = await buscarUsuarioPorEmail(emailNormalizado);
-    if (existeEmail) {
+    const userExists = await buscarUsuarioPorNombreUsuario(normalizedName);
+    if (userExists) {
       return res.status(409).json({
         ok: false,
-        mensaje: 'El correo electrónico ya está registrado.',
-      });
-    }
-
-    const existeUsuario = await buscarUsuarioPorNombreUsuario(nombreNormalizado);
-    if (existeUsuario) {
-      return res.status(409).json({
-        ok: false,
-        mensaje: 'El nombre de usuario ya está en uso.',
+        mensaje: 'El nombre de usuario ya está en uso.'
       });
     }
 
     const hash = await bcrypt.hash(password, salt);
 
-    const nuevoUsuario = await crearUsuario({
-      email: emailNormalizado,
-      nombre_usuario: nombreNormalizado,
+    const newUser = await crearUsuario({
+      email: normalizedEmail,
+      nombre_usuario: normalizedName,
       hash
     });
 
-    firmarYAdjuntarToken(res, nuevoUsuario);
+    signAndAttachToken(res, newUser);
 
     return res.status(201).json({
       ok: true,
       mensaje: 'Usuario registrado correctamente.',
-      usuario: nuevoUsuario,
+      usuario: newUser
     });
   } catch (error) {
     return next(error);
@@ -97,41 +99,54 @@ async function login(req, res, next) {
   try {
     const { email, password } = req.body;
 
+    // ESTO SE PUEDE VALIDAR DESDE EL FRONT EN EL FORMULARIO
     if (!email || !password) {
       return res.status(400).json({
         ok: false,
-        mensaje: 'Debes indicar email y password.',
+        mensaje: 'Debes indicar email y password.'
       });
     }
+    // HASTA AQUI LA VALIDACION
 
-    const usuario = await buscarUsuarioPorEmail(email, true);
+    const user = await buscarUsuarioPorEmail(email, true);
 
-    if (!usuario || !usuario.hash) {
+    if (!user || !user.hash) {
       return res.status(401).json({
         ok: false,
-        mensaje: 'Credenciales inválidas.',
+        mensaje: 'Credenciales inválidas.'
       });
     }
 
-    const passwordValida = await bcrypt.compare(password, usuario.hash);
-    if (!passwordValida) {
+    const passwordOk = await bcrypt.compare(password, user.hash);
+    if (!passwordOk) {
       return res.status(401).json({
         ok: false,
-        mensaje: 'Credenciales inválidas.',
+        mensaje: 'Credenciales inválidas.'
       });
     }
 
-    firmarYAdjuntarToken(res, usuario);
+    signAndAttachToken(res, user);
 
-    const { hash, ...usuarioSeguro } = usuario.toJSON ? usuario.toJSON() : usuario;
+    const { hash, ...usuarioSeguro } = user.toJSON ? user.toJSON() : user;
 
     return res.status(200).json({
       ok: true,
       mensaje: 'Inicio de sesión correcto.',
-      usuario: usuarioSeguro,
+      usuario: usuarioSeguro
     });
   } catch (error) {
     return next(error);
+  }
+}
+
+async function resetPassword(req, res, next){
+  try {
+    const { email } = req.body;
+
+    if(!email) return null;
+
+  } catch (error) {
+    
   }
 }
 
