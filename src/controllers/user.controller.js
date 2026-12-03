@@ -1,5 +1,5 @@
 const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario, buscarProductosFavoritos, 
-    buscarChatUsuario, buscarUsuariosBloqueados, buscarTicketsSoporteUsuario, buscarTransaccionUsuario
+        buscarUsuariosBloqueados, buscarTicketsSoporteUsuario, buscarTransaccionUsuario
 } = require('../queries/user.queries');
 
 // Validación rápida de UUID v4 / formato UUID estándar
@@ -65,15 +65,6 @@ async function mostrarProductosfavoritosPerfil (req, res, next){
     }
 }
 
-async function mostrarChatPerfil(req, res, next){
-    try{
-        const chats = await buscarChatUsuario(req.usuario.usuario_id); 
-        return res.statu(200).json({ok:true, chats})
-    }catch (error){
-        return next(error);
-    }
-}
-
 async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
     try{
         const tickets = await buscarTicketsSoporteUsuario(req.usuario.usuario_id);
@@ -93,4 +84,4 @@ async function mostrarTransaccionUsuarioPerfil(req, res, next){
 }
 
 module.exports = { showProfile, showReviewsUser, showAchievements, mostrarProductosfavoritosPerfil,
-    mostrarChatPerfil, showBlockedUsers, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};
+    showBlockedUsers, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};
