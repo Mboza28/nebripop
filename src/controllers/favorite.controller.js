@@ -2,7 +2,7 @@ const Favorito = require('../models/Favorito');
 const{agregarProductofavorito, eliminarProductofavorito, mostrarProductosFavoritos} = require('../queries/favorite.queries');
 
 
-async function agregarfavorito(req, res, next){
+async function addFavorite(req, res, next){
 try{
     const {product_id} = req.body;
 
@@ -27,7 +27,7 @@ try{
 }
 
 
-async function quitarfavorito(req, res, next){
+async function removeFavorite(req, res, next){
     try{
         const {product_id} = req.params;
 
@@ -47,7 +47,7 @@ async function quitarfavorito(req, res, next){
     }
 }
 
-async function mostrarFavorito (req, res, next){
+async function showFavorite (req, res, next){
 try{
     const favoritos = await buscarProductosFavoritos(req.usuario.usuario_id);
     return res.status(200).json({ok:true, favoritos})
@@ -57,7 +57,7 @@ try{
 }
 
 module.exports={
-    agregarfavorito,
-    quitarfavorito,
-    mostrarFavorito
+    addFavorite,
+    showFavorite,
+    removeFavorite
 }
