@@ -136,20 +136,18 @@ async function login(req, res, next) {
 }
 
 async function logout(req, res, next) {
-try{
-  
-  res.clearCookie('nebripop_token', {path: '/'})
+  try{
 
-  return res.status(200).json({ok:true, mensaje: "Sesión cerrada correctamente. Token eliminado." });
-} catch (error) {
-  return next(error);
+    res.clearCookie('nebripop_token', {path: '/'})
+    return res.status(200).json({
+      ok:true, 
+      mensaje: "Sesión cerrada correctamente. Token eliminado." 
+    });
 
+  } catch (error) {
+    return next(error);
+  }
 }
-}
-
-
-
-
 
 async function forgotPassword(req, res, next){
   try {
