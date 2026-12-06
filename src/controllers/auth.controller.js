@@ -3,7 +3,8 @@ const jwt = require('jsonwebtoken');
 const {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
-  crearUsuario
+  crearUsuario,
+  actualizarPasswordUsuario,
 } = require('../queries/user.queries');
 
 const salt = 10;
@@ -153,11 +154,11 @@ async function forgotPassword(req, res, next){
   try {
     const { email } = req.body;
 
-    if(!email) return res.status(400).json({error: "Email obligatorio" });
+    if(!email) return res.status(400).json({ok: false,mensaje: "Email obligatorio" });
 
     const user = await buscarUsuarioPorEmail(email);
 
-    if(!user) return res.status(404).json({error: "Usuario no encontrado"});
+    if(!user) return res.status(200).json({ok: true, mensaje: "Si el correo esta registrado, recibiras un enlace "});
 
     const temporalToken = jwt.sign({ email: user.email}, jwt_palabra_secreta, {expiresIn: '10m'})
 
@@ -165,35 +166,46 @@ async function forgotPassword(req, res, next){
 
     console.log(urlRecoverPassword)
 
-    res.json({message:'Se ha enviadoun correo con instrucciones para restablecer la contraseña'})
+    return res.status(200).json({ok: true, mensaje:'Se ha enviado un correo con instrucciones para restablecer la contraseña'})
 
   } catch (error) {
 
-    res.status(500).json({error: "Error de la solicitud"})
+    return next(error);
     
   }
 }
 
-async function resetPassword(req, res){
+async function resetPassword(req, res, next){
 
   try {
 
-    const { token, newPassword } = req.body;
+    const { token, newPassword } = req.body || {};
 
-    if(!token || !newPassword) return res.status(400).json({error: "Token y nueva contraseña son obligatorios"});
+    if(!token || !newPassword) return res.status(400).json({ok: false, mensaje: "Token y nueva contraseña son obligatorios"});
 
-    const userDecoded = jwt.verify(token, jwt_palabra_secreta);
+    if(newPassword.length < 8) return res.status(400).json({ok: false, mensaje: 'La contraseña debe tener al menos 8 caracteres'})
 
-    const saltRounds = 20;
-    const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+    let userDecoded;
 
-    await actualizarPasswordUsuario(userDecoded.email, hashedPassword);
+    try{
+      userDecoded = jwt.verify(token, jwt_palabra_secreta);
+    } catch (error) {
+      return res.status(400).json({ok:false, mensaje: 'Token invalido'})
+    }
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
 
-    res.json({message: "Contraseña actualizada"});
+    const user = await buscarUsuarioPorEmail(userDecoded.email);
+
+    const updateAnswer = await actualizarHashUsuario(user.id, hashedPassword);
+
+    if(!updateAnswer) return res.status(500).json({ok: false, mensaje: "No se pudo actualizar la contraseña"})
+
+    signAndAttachToken(res, (userDecoded.email))
+
+    return res.status(200).json({ok: true, mensaje: "Contraseña actualizada"});
 
   } catch (error) {
-
-    error.name === 'TokenExpiredError' ? res.status(400).json({error: "Token expirado"}) : res.status(500).json({error: "Error al restablecer la contraseña"})
+    return next(error);
 
   }
 
