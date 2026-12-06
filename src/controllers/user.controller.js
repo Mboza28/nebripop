@@ -64,15 +64,6 @@ async function addBlockedUser(req, res, next){
     }
 }
 
-async function mostrarProductosfavoritosPerfil (req, res, next){
-    try{
-        const favoritos = await buscarProductosFavoritos(req.usuario.usuario_id);
-        return res.status(200).json({ok:true, favoritos})
-    }catch (error){
-        return next(error);
-    }
-}
-
 async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
     try{
         const tickets = await buscarTicketsSoporteUsuario(req.usuario.usuario_id);

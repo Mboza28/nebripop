@@ -26,7 +26,7 @@ async function addChat(req, res, next){
             });
         }
 
-        const result = await crearNuevoChat({compradorId: comprador_id, productId: product_id})
+        const result = await crearNuevoChat(comprador_id, product_id)
         
         if(result.error) {
             const error = 

@@ -1,6 +1,4 @@
-const Favorito = require('../models/Favorito');
 const{agregarProductofavorito, eliminarProductofavorito, buscarProductosFavoritos} = require('../queries/favorite.queries');
-
 
 async function addFavorite(req, res, next){
 try{

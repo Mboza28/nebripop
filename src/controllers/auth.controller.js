@@ -40,7 +40,6 @@ async function register(req, res, next) {
   try {
     const { email, nombre_usuario, password } = req.body;
 
-    // ESTO SE PUEDE VALIDAR DESDE EL FRONT CON REQUIRE EN LOS CAMPOS DEL FORM
     if (!email || !nombre_usuario || !password) {
       return res.status(400).json({
         ok: false,
@@ -54,7 +53,6 @@ async function register(req, res, next) {
         mensaje: 'La contraseña debe tener al menos 8 caracteres.'
       });
     }
-    //HASTA AQUI VALIDAMOS EN EL FRONT
 
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedName = nombre_usuario.trim().toLowerCase();
@@ -99,14 +97,12 @@ async function login(req, res, next) {
   try {
     const { email, password } = req.body;
 
-    // ESTO SE PUEDE VALIDAR DESDE EL FRONT EN EL FORMULARIO
     if (!email || !password) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Debes indicar email y password.'
       });
     }
-    // HASTA AQUI LA VALIDACION
 
     const user = await buscarUsuarioPorEmail(email, true);
 
