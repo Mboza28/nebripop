@@ -2,12 +2,15 @@ const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
 const router = express.Router();
 
-const { startShopping, startSwap } = require('../controllers/transactions.controller');
+const { startShopping, startSwap, selectProductToBarter } = require('../controllers/transactions.controller');
 
 
-
+//COMPRAS
 router.post('/buy', verifyToken, startShopping);
-router.post('/barter', verifyToken, startSwap)
+
+//TRUEQUES
+router.put('/barter', verifyToken, startSwap)
+router.post('selectProductToBarter', verifyToken, selectProductToBarter)
 
 
 
