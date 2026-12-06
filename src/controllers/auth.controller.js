@@ -135,18 +135,91 @@ async function login(req, res, next) {
   }
 }
 
-async function resetPassword(req, res, next){
+async function logout(req, res, next) {
+try{
+  
+  res.clearCookie('nebripop_token', {path: '/'})
+
+  return res.status(200).json({ok:true, mensaje: "Sesión cerrada correctamente. Token eliminado." });
+} catch (error) {
+  return next(error);
+
+}
+}
+
+
+
+
+
+async function forgotPassword(req, res, next){
   try {
     const { email } = req.body;
 
-    if(!email) return null;
+    if(!email) return res.status(400).json({error: "Email obligatorio" });
+
+    const user = await buscarUsuarioPorEmail(email);
+
+    if(!user) return res.status(404).json({error: "Usuario no encontrado"});
+
+    const temporalToken = jwt.sign({ email: user.email}, jwt_palabra_secreta, {expiresIn: '10m'})
+
+    const urlRecoverPassword = `${process.env.Frontend_URL}/reset-password/${temporalToken}`
+
+    console.log(urlRecoverPassword)
+
+    res.json({message:'Se ha enviadoun correo con instrucciones para restablecer la contraseña'})
 
   } catch (error) {
+
+    res.status(500).json({error: "Error de la solicitud"})
     
   }
+}
+
+async function resetPassword(req, res){
+
+  try {
+
+    const { token, newPassword } = req.body;
+
+    if(!token || !newPassword) return res.status(400).json({error: "Token y nueva contraseña son obligatorios"});
+
+    const userDecoded = jwt.verify(token, jwt_palabra_secreta);
+
+    const saltRounds = 20;
+    const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+
+    await actualizarPasswordUsuario(userDecoded.email, hashedPassword);
+
+    res.json({message: "Contraseña actualizada"});
+
+  } catch (error) {
+
+    error.name === 'TokenExpiredError' ? res.status(400).json({error: "Token expirado"}) : res.status(500).json({error: "Error al restablecer la contraseña"})
+
+  }
+
+}
+
+async function updatePasswordInDatabase(email, hashedPassword) {
+
+  const query = 'UPDATE usuarios SET hash = ? WHERE email = ?';
+
+  try{
+
+    const [answer] = await db.query(query, [hashedPassword, email]);
+    return answer;
+  } catch (error) {
+    console.error('Error al actualizar la contraseña en la base de datos:', error);
+    throw error;
+  }
+
 }
 
 module.exports = {
   register,
   login,
+  forgotPassword,
+  resetPassword,
+  logout
 };
