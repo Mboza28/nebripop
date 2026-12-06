@@ -1,7 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../bbdd/conect');
 
-
 const Reembolso = sequelize.define('Reembolso', {
     reembolso_id:{
         type:DataTypes.UUID,

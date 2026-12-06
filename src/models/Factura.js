@@ -1,7 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../bbdd/conect');
 
-
 const Factura = sequelize.define('Factura', {
     factura_id:{
         type: DataTypes.UUID,

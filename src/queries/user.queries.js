@@ -95,29 +95,7 @@ async function buscarLogrosUsuario (usuarioId){
   });
 }
 
-async function buscarProductosFavoritos (usuarioId){
-  if(!usuarioId) return [];
 
-  return Favorito.findAll({
-    where:{
-      usuario_id: usuarioId
-    },
-    include:[
-      {
-        model: Producto,
-        as: 'producto',
-        include:[{
-          model: ImagenProducto,
-          as:'imagenes',
-          attributes:['url', 'orden'],
-          separate: true,
-          order:[['orden', 'ASC']]
-        }]
-      }
-    ],
-    order:[['creado_en', 'DESC']]
-  })
-}
 
 async function buscarUsuariosBloqueados(usuarioId){
   if(!usuarioId) return [];
