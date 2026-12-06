@@ -4,7 +4,7 @@ const {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
   crearUsuario,
-  actualizarPasswordUsuario,
+  actualizarHashUsuario,
 } = require('../queries/user.queries');
 
 const salt = 10;
@@ -208,22 +208,6 @@ async function resetPassword(req, res, next){
     return next(error);
 
   }
-
-}
-
-async function updatePasswordInDatabase(email, hashedPassword) {
-
-  const query = 'UPDATE usuarios SET hash = ? WHERE email = ?';
-
-  try{
-
-    const [answer] = await db.query(query, [hashedPassword, email]);
-    return answer;
-  } catch (error) {
-    console.error('Error al actualizar la contraseña en la base de datos:', error);
-    throw error;
-  }
-
 }
 
 module.exports = {

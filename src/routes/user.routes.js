@@ -2,7 +2,7 @@ const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
 const {
     showProfile, showReviewsUser, showAchievements, showBlockedUsers,
-    mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil 
+    mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil , addBlockedUser
 } = require('../controllers/user.controller');
 
 const router = express.Router();
@@ -15,7 +15,7 @@ router.get('/me/blocked', verifyToken, showBlockedUsers);
 
 router.delete('/me', verifyToken, /** FALTA BORRAR EL REGISTRO DE USUARIO*/);
 
-router.post('/me/blocked', verifyToken, /**FALTA AÑADIR UN BLOQUEADO*/);
+router.post('/me/blocked', verifyToken, addBlockedUser);
 
 router.delete('/me/blocked/:id', verifyToken, /**FALTA AÑADIR BORRADO DE UN BLOQUEADO */);
 

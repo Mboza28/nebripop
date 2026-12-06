@@ -95,8 +95,6 @@ async function buscarLogrosUsuario (usuarioId){
   });
 }
 
-
-
 async function buscarUsuariosBloqueados(usuarioId){
   if(!usuarioId) return [];
   return Bloqueo.findAll({
@@ -114,17 +112,17 @@ async function buscarUsuariosBloqueados(usuarioId){
   })
 }
 
-async function añadirUsuarioBloqueado(usuarioId, motivo{
+async function añadirUsuarioBloqueado(usuarioId, motivo){
   if(!usuarioId || !motivo) return [];
   
-  const usuarioCreado = await Bloqueo.create(datosUsuario);
+  const bloqueoCreado = await Bloqueo.create(datosUsuario);
 
-  return Bloqueo.findByPk(usuarioCreado.usuario_id, {
+  return Bloqueo.findByPk(bloqueoCreado.usuario_id, {
     attributes: {
       exclude: ['hash']
     }
   });
-})
+}
 
 async function buscarTicketsSoporteUsuario(usuarioId){
   if(!usuarioId) return [];
@@ -209,9 +207,6 @@ async function buscarTransaccionUsuario(usuarioId){
   })
 }
 
-
-
-
 module.exports = {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
@@ -220,7 +215,6 @@ module.exports = {
   actualizarHashUsuario,
   buscarValoracionesUsuario,
   buscarLogrosUsuario,
-  buscarProductosFavoritos,
   buscarUsuariosBloqueados,
   añadirUsuarioBloqueado,
   buscarTicketsSoporteUsuario,

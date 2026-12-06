@@ -11,17 +11,22 @@ async function showProfile(req, res, next) {
     const user = await buscarUsuarioPorId(req.usuario.usuario_id);
 
     if (!user) {
-      return res.status(404).json({ ok: false, mensaje: 'Usuario no encontrado' });
+      return res.status(404).json({ 
+        ok: false, 
+        mensaje: 'Usuario no encontrado'
+    });
     }
 
-    return res.status(200).json({ ok: true, user });
+    return res.status(200).json({ 
+        ok: true, 
+        user
+    });
   } catch (error) {
     return next(error);
   }
 }
 
 async function showReviewsUser(req, res, next){
-    
     try{
         const { id } = req.params;
 
@@ -29,10 +34,14 @@ async function showReviewsUser(req, res, next){
             return res.status(400).json({
                 ok: false,
                 mensaje: 'El ID de usuario no es válido.',
-        });
-    }
+            });
+        }
+        
         const scores = await buscarValoracionesUsuario(id);
-        return res.status(200).json({ok: true, scores});
+        return res.status(200).json({
+            ok: true, 
+            scores
+        });
     }catch (error){
         return next(error);
     }
@@ -41,7 +50,10 @@ async function showReviewsUser(req, res, next){
 async function showAchievements(req, res, next){
     try{
         const achievements = await buscarLogrosUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok: true, achievements})
+        return res.status(200).json({
+            ok: true, 
+            achievements
+        })
     }catch (error){
         return next(error);
     }
@@ -50,7 +62,10 @@ async function showAchievements(req, res, next){
 async function showBlockedUsers(req, res, next){
     try{
         const bloqueados = await buscarUsuariosBloqueados(req.usuario.usuario_id);
-        return res.status(200).json({ok:true, bloqueados})
+        return res.status(200).json({
+            ok:true, 
+            bloqueados
+        })
     }catch (error){
         return next(error);
     }
@@ -58,16 +73,20 @@ async function showBlockedUsers(req, res, next){
 
 async function addBlockedUser(req, res, next){
     try {
+        const 
         const nuevoBloqueo = await 
     } catch (error) {
-        
+        return next(error);
     }
 }
 
 async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
     try{
         const tickets = await buscarTicketsSoporteUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok:true}, tickets)
+        return res.status(200).json({
+            ok:true, 
+            tickets
+        });
     }catch (error){
         return next(error)
     }
@@ -76,11 +95,14 @@ async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
 async function mostrarTransaccionUsuarioPerfil(req, res, next){
     try{
         const transacciones = await buscarTransaccionUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok:true}, transacciones)
+        return res.status(200).json({
+            ok:true, 
+            transacciones
+        });
     }catch (error){
         return next(error)
     }
 }
 
-module.exports = { showProfile, showReviewsUser, showAchievements, mostrarProductosfavoritosPerfil,
+module.exports = { showProfile, showReviewsUser, showAchievements, addBlockedUser,
     showBlockedUsers, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};
