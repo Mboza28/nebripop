@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Usuario, Producto, Conversacion, Bloqueo } = require('../models/asociaciones');
+const { Usuario, Producto, Conversacion, Bloqueo, Mensaje } = require('../models/asociaciones');
 
 const atributosUsuario = ['usuario_id', 'nombre_usuario', 'reputacion', 'verificado'];
 const atributosProducto = ['producto_id', 'titulo', 'precio', 'estado_publi'];
@@ -94,8 +94,44 @@ async function crearNuevoChat({ compradorId, productoId }) {
   return { conversacion: resultado, creada };
 }
 
+async function buscarMensajesConversacion(conversacionId) {
+  if(!conversacionId) return [];
+
+  return Mensaje.findAll({
+    where: {
+      conversacion_id: conversacionId
+    },
+    include:[
+      {
+        model: Usuario, as: 'autor', attributes: atributosUsuario
+      }
+    ],
+    order:[['fecha_envio', 'ASC']]
+  });
+}
+
+async function crearMensaje({ conversacionId, usuarioId, contenido }){
+  if (!conversacionId || !usuarioId || !contenido) return null;
+
+  const mensaje = await Mensaje.create({
+    conversacion_id: conversacionId,
+    usuario_id: usuarioId,
+    contenido
+  })
+
+  return Mensaje.findByPk(mensaje.mensaje_id, {
+    include:[{
+      model: Usuario,
+      as: 'autor',
+      attributes: atributosUsuario
+    }]
+  })
+}
+
 module.exports = {
   buscarChatUsuario,
   obtenerConversacionPorId,
-  crearNuevoChat
+  crearNuevoChat,
+  buscarMensajesConversacion,
+  crearMensaje
 }; 
