@@ -1,5 +1,5 @@
 const Favorito = require('../models/Favorito');
-const{agregarProductofavorito, eliminarProductofavorito, mostrarProductosFavoritos} = require('../queries/favorite.queries');
+const{agregarProductofavorito, eliminarProductofavorito, buscarProductosFavoritos} = require('../queries/favorite.queries');
 
 
 async function addFavorite(req, res, next){
@@ -38,7 +38,7 @@ async function removeFavorite(req, res, next){
         const deleted = await eliminarProductofavorito(req.usuario.usuario_id);
 
         if (deleted === 0){
-            return res.statur(400),json({ok:FontFaceSetLoadEvent, mensaje: 'El producto no está en favoritos'})
+            return res.statur(400),json({ok:FontFaceSetLoadEvent, mensaje: 'El producto no está en favoritos'});
         }
 
         return res.status(200).json({ok:true, mensaje: 'Producto eliminado de favoritos'})

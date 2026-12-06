@@ -12,31 +12,12 @@ const ImagenProducto = sequelize.define('ImagenProducto', {
     allowNull: false
   },
   url: {
-    type: DataTypes.STRING(200),
+    type: DataTypes.STRING(500),
     allowNull: false
   }
 }, {
   tableName: 'ImagenProducto',
   timestamps: false
-});
-
-    },
-    producto_id:{
-        type: DataTypes.UUID,
-        allowNull: false
-    },
-    url:{
-        type: DataTypes.STRING(500),
-        allowNull: false,
-    },
-    orden:{
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 0
-    },
-},{
-    tableName: 'ImagenProducto',
-    timestamps: false
 });
 
 module.exports = ImagenProducto;

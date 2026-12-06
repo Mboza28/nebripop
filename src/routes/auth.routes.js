@@ -1,6 +1,7 @@
 const { register, login } = require('../controllers/auth.controller');
 const { verifyToken } = require('../middlewares/auth.middleware')
 const express = require('express')
+
 const router = express.Router();
 
 // RUTAS
@@ -10,7 +11,7 @@ router.post('/login', login);
 router.post('/register', register);
 
 router.post('/logout', verifyToken, (req, res) => {
-  res.clearCookie('tokenLogin').json({mensaje: "Sesión cerrada correctamente. Token eliminado."});
+  res.clearCookie('nebripop_token').json({mensaje: "Sesión cerrada correctamente. Token eliminado."});
   
 })
 

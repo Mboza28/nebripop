@@ -8,7 +8,7 @@ const {
 
 const salt = 10;
 const nombre_cookie = 'nebripop_token'; // ESTO DEBE SER VARIABLE DE ENTORNO
-const jwt_secreta = 'clavesupersecret'; // ESTO DEBE SER VARIABLE DE ENTORNO
+const jwt_secreta = 'contraseñasupersecret'; // ESTO DEBE SER VARIABLE DE ENTORNO
 
 function cookieOptionsJWT(){
   return{

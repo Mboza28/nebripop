@@ -1,9 +1,5 @@
 const {Favorito, Producto} = require('../models/asociaciones');
 
-
-
-
-
 async function agregarProductofavorito(usuarioId, productoId){
     if(!usuarioId || !productoId) return null;
 

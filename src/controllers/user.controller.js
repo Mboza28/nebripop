@@ -1,4 +1,4 @@
-const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario, buscarProductosFavoritos, 
+const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario, 
         buscarUsuariosBloqueados, buscarTicketsSoporteUsuario, buscarTransaccionUsuario
 } = require('../queries/user.queries');
 
@@ -51,15 +51,6 @@ async function showBlockedUsers(req, res, next){
     try{
         const bloqueados = await buscarUsuariosBloqueados(req.usuario.usuario_id);
         return res.status(200).json({ok:true, bloqueados})
-    }catch (error){
-        return next(error);
-    }
-}
-
-async function mostrarProductosfavoritosPerfil (req, res, next){
-    try{
-        const favoritos = await buscarProductosFavoritos(req.usuario.usuario_id);
-        return res.status(200).json({ok:true, favoritos})
     }catch (error){
         return next(error);
     }
