@@ -10,7 +10,7 @@ router.post('/login', login);
 
 router.post('/register', register);
 
-router.post('/logout', verifyToken, logout);
+router.post('/logout', logout);
 
 router.post('/forgot-password', forgotPassword);
 
