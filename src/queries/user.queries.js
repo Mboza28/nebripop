@@ -61,7 +61,6 @@ async function actualizarHashUsuario(usuarioId, nuevoHash){
   return filasActualizadas > 0
 }
 
-
 async function buscarValoracionesUsuario(usuarioId){
   if(!usuarioId) return [];
 
@@ -77,7 +76,6 @@ async function buscarValoracionesUsuario(usuarioId){
     order: [['fecha', 'DESC']]
   })
 }
-
 
 async function buscarLogrosUsuario (usuarioId){
   if(!usuarioId) return [];
@@ -137,6 +135,18 @@ async function buscarUsuariosBloqueados(usuarioId){
     order:[['fecha', 'DESC']]
   })
 }
+
+async function añadirUsuarioBloqueado(usuarioId, motivo{
+  if(!usuarioId || !motivo) return [];
+  
+  const usuarioCreado = await Bloqueo.create(datosUsuario);
+
+  return Bloqueo.findByPk(usuarioCreado.usuario_id, {
+    attributes: {
+      exclude: ['hash']
+    }
+  });
+})
 
 async function buscarTicketsSoporteUsuario(usuarioId){
   if(!usuarioId) return [];
@@ -234,6 +244,7 @@ module.exports = {
   buscarLogrosUsuario,
   buscarProductosFavoritos,
   buscarUsuariosBloqueados,
+  añadirUsuarioBloqueado,
   buscarTicketsSoporteUsuario,
   buscarTransaccionUsuario
 };

@@ -56,6 +56,14 @@ async function showBlockedUsers(req, res, next){
     }
 }
 
+async function addBlockedUser(req, res, next){
+    try {
+        const nuevoBloqueo = await 
+    } catch (error) {
+        
+    }
+}
+
 async function mostrarProductosfavoritosPerfil (req, res, next){
     try{
         const favoritos = await buscarProductosFavoritos(req.usuario.usuario_id);
