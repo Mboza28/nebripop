@@ -1,6 +1,11 @@
 const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
-const { showChats, addChat, showMessages, sendMessage } = require('../controllers/chat.controller')
+const { 
+  showChats, 
+  addChat, 
+  showMessages, 
+  sendMessage 
+} = require('../controllers/chat.controller')
 
 const router = express.Router();
 

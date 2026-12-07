@@ -1,8 +1,15 @@
 const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
 const {
-    showProfile, showMyProfile, showReviewsUser, showAchievements, showBlockedUsers,
-    mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil , addBlockedUser, removeBlockedUser
+    showProfile, 
+    showMyProfile, 
+    showReviewsUser, 
+    showAchievements, 
+    showBlockedUsers,
+    mostrarTicketsSoporteUsuarioPerfil, 
+    mostrarTransaccionUsuarioPerfil , 
+    addBlockedUser, 
+    removeBlockedUser
 } = require('../controllers/user.controller');
 
 const router = express.Router();
@@ -11,13 +18,11 @@ router.get('/me', verifyToken, showMyProfile);
 
 router.put('/me', verifyToken, /**FALTA MODIFICAR PERFIL*/ );
 
-router.delete('/me', verifyToken, /** FALTA BORRAR EL REGISTRO DE USUARIO*/);
+router.delete('/me', verifyToken, /** FALTA BORRAR UN USUARIO*/);
 
 router.get('/me/blocked', verifyToken, showBlockedUsers);
 
 router.post('/me/blocked', verifyToken, addBlockedUser);
-
-
 
 router.get('/me/achievements', verifyToken, showAchievements);
 

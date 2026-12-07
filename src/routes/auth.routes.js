@@ -1,5 +1,11 @@
-const { register, login, forgotPassword, resetPassword, logout } = require('../controllers/auth.controller');
-const express = require('express')
+const express = require('express');
+const { 
+  register, 
+  login, 
+  forgotPassword, 
+  resetPassword, 
+  logout 
+} = require('../controllers/auth.controller');
 
 const router = express.Router();
 
