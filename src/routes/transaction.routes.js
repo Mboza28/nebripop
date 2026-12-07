@@ -15,4 +15,4 @@ router.post('/barter/offer', verifyToken, selectProductToBarter)
 
 
 
-module.exports = { router };
+module.exports = router;

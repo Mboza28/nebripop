@@ -1,5 +1,4 @@
 const { register, login, forgotPassword, resetPassword, logout } = require('../controllers/auth.controller');
-const { verifyToken } = require('../middlewares/auth.middleware')
 const express = require('express')
 
 const router = express.Router();

@@ -61,10 +61,10 @@ async function showAchievements(req, res, next){
 
 async function showBlockedUsers(req, res, next){
     try{
-        const bloqueados = await buscarUsuariosBloqueados(req.usuario.usuario_id);
+        const blocked = await buscarUsuariosBloqueados(req.usuario.usuario_id);
         return res.status(200).json({
             ok:true, 
-            bloqueados
+            blocked
         })
     }catch (error){
         return next(error);

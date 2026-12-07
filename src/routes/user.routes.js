@@ -9,7 +9,7 @@ const router = express.Router();
 
 router.get('/me', verifyToken, showProfile);
 
-router.put('/me', verifyToken, /**FALTA MODIFICAR PERFIL*/ )
+router.put('/me', verifyToken, /**FALTA MODIFICAR PERFIL*/ );
 
 router.get('/me/blocked', verifyToken, showBlockedUsers);
 

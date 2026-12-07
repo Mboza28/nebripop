@@ -29,7 +29,6 @@ async function eliminarProductofavorito(usuarioId, productoId){
         where:{
             usuario_id: usuarioId,
             producto_id: productoId
-
         }
     });
 }

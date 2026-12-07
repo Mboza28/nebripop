@@ -132,7 +132,7 @@ async function buscarTicketsSoporteUsuario(usuarioId){
   if(!usuarioId) return [];
   return TicketSoporte.findAll({
     where:{
-    usuario_id: Usuario
+    usuario_id: usuarioId
     },
     include:[
       {
@@ -171,7 +171,7 @@ async function buscarTransaccionUsuario(usuarioId){
       {
         model: Usuario,
         as: 'comprador',
-        attributes:['usuario_id', 'nombre_usuario', 'reputacion', verificado]
+        attributes:['usuario_id', 'nombre_usuario', 'reputacion', 'verificado']
       },
       {
         model: Usuario,
