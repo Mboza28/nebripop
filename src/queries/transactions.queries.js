@@ -13,5 +13,4 @@ async function createBarter(comprador_id, vendedor_id, producto_id, producto_tru
     })
 }
 
-
 module.exports = { createBarter };

@@ -10,6 +10,7 @@ router.post('/buy', verifyToken, startShopping);
 
 //TRUEQUES
 router.put('/barter', verifyToken, startSwap)
+
 router.post('/barter/offer', verifyToken, selectProductToBarter)
 
 
