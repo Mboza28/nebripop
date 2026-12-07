@@ -9,7 +9,7 @@ function extractTokenFromCookies(req) {
   }
 
   const cookieHeader = req.headers && req.headers.cookie;
-  if (!cabeceraCookie) return null;
+  if (!cookieHeader) return null;
 
   const parts = cookieHeader.split(';');
   for (const part of parts) {

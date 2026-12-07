@@ -61,7 +61,6 @@ async function actualizarHashUsuario(usuarioId, nuevoHash){
   return filasActualizadas > 0
 }
 
-
 async function buscarValoracionesUsuario(usuarioId){
   if(!usuarioId) return [];
 
@@ -77,7 +76,6 @@ async function buscarValoracionesUsuario(usuarioId){
     order: [['fecha', 'DESC']]
   })
 }
-
 
 async function buscarLogrosUsuario (usuarioId){
   if(!usuarioId) return [];
@@ -97,8 +95,6 @@ async function buscarLogrosUsuario (usuarioId){
   });
 }
 
-
-
 async function buscarUsuariosBloqueados(usuarioId){
   if(!usuarioId) return [];
   return Bloqueo.findAll({
@@ -114,6 +110,22 @@ async function buscarUsuariosBloqueados(usuarioId){
     ],
     order:[['fecha', 'DESC']]
   })
+}
+
+async function añadirUsuarioBloqueado({usuarioId, usuarioBloqueadoId, motivo}){
+  const[bloqueo, creado] = await Bloqueo.findOrCreate({
+    where: {
+      usuario_id: usuarioId,
+      usuario_bloqueado_id: usuarioBloqueadoId,
+    },
+    defaults: {
+      usuario_id: usuarioId,
+      usuario_bloqueado_id: usuarioBloqueadoId,
+      motivo: motivo || null,
+    },
+  });
+
+  return { bloqueo, creado };
 }
 
 async function buscarTicketsSoporteUsuario(usuarioId){
@@ -199,9 +211,6 @@ async function buscarTransaccionUsuario(usuarioId){
   })
 }
 
-
-
-
 module.exports = {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
@@ -210,8 +219,8 @@ module.exports = {
   actualizarHashUsuario,
   buscarValoracionesUsuario,
   buscarLogrosUsuario,
-  buscarProductosFavoritos,
   buscarUsuariosBloqueados,
+  añadirUsuarioBloqueado,
   buscarTicketsSoporteUsuario,
   buscarTransaccionUsuario
 };

@@ -3,12 +3,13 @@ const jwt = require('jsonwebtoken');
 const {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
-  crearUsuario
+  crearUsuario,
+  actualizarHashUsuario,
 } = require('../queries/user.queries');
 
 const salt = 10;
 const nombre_cookie = 'nebripop_token'; // ESTO DEBE SER VARIABLE DE ENTORNO
-const jwt_secreta = 'clavesupersecret'; // ESTO DEBE SER VARIABLE DE ENTORNO
+const jwt_secreta = 'contraseñasupersecret'; // ESTO DEBE SER VARIABLE DE ENTORNO
 
 function cookieOptionsJWT(){
   return{
@@ -38,9 +39,8 @@ function signAndAttachToken(res, user) {
 
 async function register(req, res, next) {
   try {
-    const { email, nombre_usuario, password } = req.body;
+    const { email, nombre_usuario, password } = req.body || {};
 
-    // ESTO SE PUEDE VALIDAR DESDE EL FRONT CON REQUIRE EN LOS CAMPOS DEL FORM
     if (!email || !nombre_usuario || !password) {
       return res.status(400).json({
         ok: false,
@@ -54,7 +54,6 @@ async function register(req, res, next) {
         mensaje: 'La contraseña debe tener al menos 8 caracteres.'
       });
     }
-    //HASTA AQUI VALIDAMOS EN EL FRONT
 
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedName = nombre_usuario.trim().toLowerCase();
@@ -97,16 +96,14 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    // ESTO SE PUEDE VALIDAR DESDE EL FRONT EN EL FORMULARIO
     if (!email || !password) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Debes indicar email y password.'
       });
     }
-    // HASTA AQUI LA VALIDACION
 
     const user = await buscarUsuarioPorEmail(email, true);
 
@@ -139,18 +136,84 @@ async function login(req, res, next) {
   }
 }
 
-async function resetPassword(req, res, next){
-  try {
-    const { email } = req.body;
+async function logout(req, res, next) {
+  try{
 
-    if(!email) return null;
+    res.clearCookie('nebripop_token', {path: '/'})
+    return res.status(200).json({
+      ok:true, 
+      mensaje: "Sesión cerrada correctamente. Token eliminado." 
+    });
 
   } catch (error) {
+    return next(error);
+  }
+}
+
+async function forgotPassword(req, res, next){
+  try {
+    const { email } = req.body || {};
+
+    if(!email) return res.status(400).json({ok: false,mensaje: "Email obligatorio" });
+
+    const user = await buscarUsuarioPorEmail(email);
+
+    if(!user) return res.status(200).json({ok: true, mensaje: "Si el correo esta registrado, recibiras un enlace "});
+
+    const temporalToken = jwt.sign({ email: user.email}, jwt_palabra_secreta, {expiresIn: '10m'})
+
+    const urlRecoverPassword = `${process.env.Frontend_URL}/reset-password/${temporalToken}`
+
+    console.log(urlRecoverPassword)
+
+    return res.status(200).json({ok: true, mensaje:'Se ha enviado un correo con instrucciones para restablecer la contraseña'})
+
+  } catch (error) {
+
+    return next(error);
     
+  }
+}
+
+async function resetPassword(req, res, next){
+
+  try {
+
+    const { token, newPassword } = req.body || {};
+
+    if(!token || !newPassword) return res.status(400).json({ok: false, mensaje: "Token y nueva contraseña son obligatorios"});
+
+    if(newPassword.length < 8) return res.status(400).json({ok: false, mensaje: 'La contraseña debe tener al menos 8 caracteres'})
+
+    let userDecoded;
+
+    try{
+      userDecoded = jwt.verify(token, jwt_palabra_secreta);
+    } catch (error) {
+      return res.status(400).json({ok:false, mensaje: 'Token invalido'})
+    }
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    const user = await buscarUsuarioPorEmail(userDecoded.email);
+
+    const updateAnswer = await actualizarHashUsuario(user.id, hashedPassword);
+
+    if(!updateAnswer) return res.status(500).json({ok: false, mensaje: "No se pudo actualizar la contraseña"})
+
+    signAndAttachToken(res, (userDecoded.email))
+
+    return res.status(200).json({ok: true, mensaje: "Contraseña actualizada"});
+
+  } catch (error) {
+    return next(error);
+
   }
 }
 
 module.exports = {
   register,
   login,
+  forgotPassword,
+  resetPassword,
+  logout
 };

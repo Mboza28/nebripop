@@ -1,11 +1,13 @@
 const express = require('express');
-const {verificarToken} = require('../middlewares/auth.middleware');
-const { removeFavorite, addFavorite, showFavorite } = require('../controllers/favorite.controller')
+const { verifyToken } = require('../middlewares/auth.middleware');
+const { removeFavorite, addFavorite, showFavorite } = require('../controllers/favorite.controller');
 
 const router = express.Router();
 
-router.post('/favorites', verificarToken, addFavorite)
+router.post('/', verifyToken, addFavorite);
 
-router.delete('/favorites/:productId', verificarToken, removeFavorite)
+router.delete('/:productId', verifyToken, removeFavorite);
 
-router.get('/perfil/favorites', verificarToken, showFavorite)
+router.get('/', verifyToken, showFavorite);
+
+module.exports = router;
