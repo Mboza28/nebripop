@@ -1,10 +1,10 @@
 const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario, 
-        buscarUsuariosBloqueados, buscarTicketsSoporteUsuario, buscarTransaccionUsuario
+        buscarUsuariosBloqueados, buscarTicketsSoporteUsuario, buscarTransaccionUsuario,
+        añadirUsuarioBloqueado
 } = require('../queries/user.queries');
 
 // Validación rápida de UUID v4 / formato UUID estándar
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function showProfile(req, res, next) {
   try {
@@ -36,7 +36,7 @@ async function showReviewsUser(req, res, next){
                 mensaje: 'El ID de usuario no es válido.',
             });
         }
-        
+
         const scores = await buscarValoracionesUsuario(id);
         return res.status(200).json({
             ok: true, 
@@ -73,8 +73,60 @@ async function showBlockedUsers(req, res, next){
 
 async function addBlockedUser(req, res, next){
     try {
-        const 
-        const nuevoBloqueo = await 
+        const user_id = req.usuario.usuario_id;
+        const {blocked_user_id, reason} = req.body || {};
+
+        if(!blocked_user_id){
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'Debes indicar el usuario que quieres bloquear.'
+            });
+        }
+
+        if(!UUID_REGEX.test(blocked_user_id)){
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El ID de usuario no es válido.'
+            });
+        }
+
+        if (String(user_id) === String(blocked_user_id)) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'No puedes bloquearte a ti mismo.'
+            });
+        }
+
+        if (reason != null && (typeof reason !== 'string' || reason.trim().length > 250)) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El motivo no puede superar los 250 caracteres.'
+            });
+        }
+
+        const user = await buscarUsuarioPorId(blocked_user_id);
+        if(!user){
+            return res.status(404).json({
+                ok: false,
+                mensaje: 'El usuario no existe'
+            })
+        }
+
+        const { bloqueo: block, creado: created } = await añadirUsuarioBloqueado({
+            usuarioId: user_id,
+            usuarioBloqueadoId: blocked_user_id,
+            motivo: reason ? reason.trim() : null
+        });
+
+        return res.status(created ? 201 : 200).json({
+            ok: true,
+            mensaje: created
+                ? 'Usuario bloqueado correctamente.'
+                : 'El usuario ya estaba bloqueado.',
+            block,
+            created
+        });
+
     } catch (error) {
         return next(error);
     }

@@ -39,7 +39,7 @@ function signAndAttachToken(res, user) {
 
 async function register(req, res, next) {
   try {
-    const { email, nombre_usuario, password } = req.body;
+    const { email, nombre_usuario, password } = req.body || {};
 
     if (!email || !nombre_usuario || !password) {
       return res.status(400).json({
@@ -96,7 +96,7 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     if (!email || !password) {
       return res.status(400).json({
@@ -152,7 +152,7 @@ async function logout(req, res, next) {
 
 async function forgotPassword(req, res, next){
   try {
-    const { email } = req.body;
+    const { email } = req.body || {};
 
     if(!email) return res.status(400).json({ok: false,mensaje: "Email obligatorio" });
 

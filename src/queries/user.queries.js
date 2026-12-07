@@ -112,16 +112,20 @@ async function buscarUsuariosBloqueados(usuarioId){
   })
 }
 
-async function añadirUsuarioBloqueado(usuarioId, motivo){
-  if(!usuarioId || !motivo) return [];
-  
-  const bloqueoCreado = await Bloqueo.create(datosUsuario);
-
-  return Bloqueo.findByPk(bloqueoCreado.usuario_id, {
-    attributes: {
-      exclude: ['hash']
-    }
+async function añadirUsuarioBloqueado({usuarioId, usuarioBloqueadoId, motivo}){
+  const[bloqueo, creado] = await Bloqueo.findOrCreate({
+    where: {
+      usuario_id: usuarioId,
+      usuario_bloqueado_id: usuarioBloqueadoId,
+    },
+    defaults: {
+      usuario_id: usuarioId,
+      usuario_bloqueado_id: usuarioBloqueadoId,
+      motivo: motivo || null,
+    },
   });
+
+  return { bloqueo, creado };
 }
 
 async function buscarTicketsSoporteUsuario(usuarioId){

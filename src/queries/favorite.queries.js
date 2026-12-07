@@ -1,4 +1,4 @@
-const {Favorito, Producto} = require('../models/asociaciones');
+const {Favorito, Producto, ImagenProducto} = require('../models/asociaciones');
 
 async function agregarProductofavorito(usuarioId, productoId){
     if(!usuarioId || !productoId) return null;
@@ -8,7 +8,7 @@ async function agregarProductofavorito(usuarioId, productoId){
 });
 if(!product) return null;
 
-const [favorite, created] = await favorite.findOrCreate({
+const [favorite, created] = await Favorito.findOrCreate({
     where:{
         usuario_id: usuarioId,
         producto_id: productoId
@@ -17,8 +17,8 @@ const [favorite, created] = await favorite.findOrCreate({
         usuario_id: usuarioId,
         producto_id: productoId
     }
-});
-return {favorite, created}
+  });
+  return {favorite, created}
 }
 
 

@@ -2,7 +2,7 @@ const{agregarProductofavorito, eliminarProductofavorito, buscarProductosFavorito
 
 async function addFavorite(req, res, next){
     try{
-        const {product_id} = req.body;
+        const {product_id} = req.body || {};
 
         if(!product_id){
             return res.status(400).json({
@@ -11,7 +11,7 @@ async function addFavorite(req, res, next){
             });
         }
 
-        const result = await agregarProductofavorito(req.usuario.usuario_id, producto_id);
+        const result = await agregarProductofavorito(req.usuario.usuario_id, product_id);
 
         if(!result){
             return res.status(400).json({
@@ -23,7 +23,7 @@ async function addFavorite(req, res, next){
         return res.status(result.created ? 201 : 200).json({
             ok: true,
             mensaje: result.created ? 'Producto añadido a favoritos' : 'El producto ya está en favoritos',
-            favorite: result.favorite,
+            favorito: result.favorite,
             creado: result.created 
         });
     }catch(error){
@@ -33,16 +33,22 @@ async function addFavorite(req, res, next){
 
 async function removeFavorite(req, res, next){
     try{
-        const {product_id} = req.params;
+        const product_id = req.params.productId;
 
         if(!product_id){
-            return res.status(400).json({ok:false, mensaje: 'Debes indicar el producto'});
+            return res.status(400).json({
+                ok:false, 
+                mensaje: 'Debes indicar el producto'
+            });
         }
 
-        const deleted = await eliminarProductofavorito(req.usuario.usuario_id);
+        const deleted = await eliminarProductofavorito(req.usuario.usuario_id, product_id);
 
         if (deleted === 0){
-            return res.statur(400).json({ok:FontFaceSetLoadEvent, mensaje: 'El producto no está en favoritos'});
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El producto no está en favoritos'
+            });
         }
 
         return res.status(200).json({

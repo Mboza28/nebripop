@@ -4,8 +4,10 @@ const { removeFavorite, addFavorite, showFavorite } = require('../controllers/fa
 
 const router = express.Router();
 
-router.post('/favorites', verifyToken, addFavorite);
+router.post('/', verifyToken, addFavorite);
 
-router.delete('/favorites/:productId', verifyToken, removeFavorite);
+router.delete('/:productId', verifyToken, removeFavorite);
 
-router.get('/perfil/favorites', verifyToken, showFavorite);
+router.get('/', verifyToken, showFavorite);
+
+module.exports = router;
