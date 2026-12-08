@@ -2,7 +2,8 @@
 
 const Producto = require('../models/Producto');
 const Transaccion = require('../models/Transaccion');
-const { createBarter } = require('../queries/transactions.queries');
+const PuntoEncuentro = require('../models/PuntoEncuentro')
+const { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion } = require('../queries/transactions.queries');
 
 
 //COMPRAS
@@ -110,10 +111,65 @@ async function rejectBarterOffer(req, res,next){
     }
 }
 
+//VINCULAR PUNTO DE ENCUENTRO A TRANSACCIÓN
+
+async function linkMeetingPoint(req, res, next) {
+  try {
+    const { id } = req.params;
+    const { punto_encuentro_id } = req.body;
+    const usuarioId = req.usuario.usuario_id;
+
+    if (!UUID_REGEX.test(id) || !punto_encuentro_id || !UUID_REGEX.test(punto_encuentro_id)) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El ID de la transacción o del punto de encuentro no es válido.'
+      });
+    }
+
+    const transaccion = await buscarTransaccionPorId(id);
+    if (!transaccion) {
+      return res.status(404).json({ ok: false, mensaje: 'La transacción no existe.' });
+    }
+
+    const esParticipante =
+      transaccion.comprador_id === usuarioId ||
+      transaccion.vendedor_id === usuarioId;
+
+    if (!esParticipante) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: 'No participas en esta transacción.'
+      });
+    }
+
+    if (transaccion.estado === 'completada' || transaccion.estado === 'cancelada') {
+      return res.status(409).json({
+        ok: false,
+        mensaje: 'No se puede modificar el punto de encuentro de una transacción cerrada.'
+      });
+    }
+
+    const puntoEncuentro = await PuntoEncuentro.findByPk(punto_encuentro_id);
+    if (!puntoEncuentro) {
+      return res.status(404).json({ ok: false, mensaje: 'El punto de encuentro no existe.' });
+    }
+
+    const transaccionActualizada = await asignarPuntoEncuentroATransaccion(id, punto_encuentro_id);
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Punto de encuentro vinculado a la transacción.',
+      transaction: transaccionActualizada
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
 
 
 
 
 
 
-module.exports = { startShopping, startSwap, createBarterOffer };
+
+module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint };

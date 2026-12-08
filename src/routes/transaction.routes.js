@@ -3,7 +3,8 @@ const { verifyToken } = require('../middlewares/auth.middleware');
 const {
   startShopping,
   startSwap,
-  createBarterOffer
+  createBarterOffer,
+  linkMeetingPoint
 } = require('../controllers/transactions.controller');
 
 const router = express.Router();
@@ -16,5 +17,8 @@ router.put('/barter', verifyToken, startSwap)
 
 router.post('/barter/offer', verifyToken, createBarterOffer)
 
+//PUNTO DE ENCUENTRO
+
+router.put('/:id/meeting-point', verifyToken, linkMeetingPoint);
 
 module.exports = router;
