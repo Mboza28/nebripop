@@ -6,6 +6,20 @@ const {
 const LIMITE_POR_DEFECTO = 20;
 const LIMITE_MAXIMO = 100;
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const LONGITUD_MAXIMA = {
+    titulo: 120,
+    contenido: 500,
+    url: 500
+};
+
+function errorValidacion(mensaje) {
+    const error = new Error(mensaje);
+    error.status = 400;
+    return error;
+}
+
 function normalizarPaginacion({ page, limit } = {}) {
     const pagina = Number.parseInt(page, 10);
     const limite = Number.parseInt(limit, 10);
@@ -22,6 +36,50 @@ function normalizarPaginacion({ page, limit } = {}) {
     };
 }
 
+function normalizarBooleano(valor) {
+    if (valor === undefined) return undefined;
+    if (valor === true || valor === 'true') return true;
+    if (valor === false || valor === 'false') return false;
+    return null;
+}
+
+function validarTipo(tipo) {
+    if (!TIPOS_NOTIFICACION.includes(tipo)) {
+        throw errorValidacion(
+            `Tipo de notificación no válido. Valores permitidos: ${TIPOS_NOTIFICACION.join(', ')}.`
+        );
+    }
+}
+
+function normalizarTexto(valor, campo, { obligatorio = false } = {}) {
+    if (valor === undefined || valor === null) {
+        if (obligatorio) {
+            throw errorValidacion(`El campo "${campo}" es obligatorio.`);
+        }
+        return null;
+    }
+
+    if (typeof valor !== 'string') {
+        throw errorValidacion(`El campo "${campo}" debe ser texto.`);
+    }
+
+    const limpio = valor.trim();
+
+    if (!limpio) {
+        if (obligatorio) {
+            throw errorValidacion(`El campo "${campo}" no puede estar vacío.`);
+        }
+        return null;
+    }
+
+    const limite = LONGITUD_MAXIMA[campo];
+    if (limite && limpio.length > limite) {
+        throw errorValidacion(`El campo "${campo}" no puede superar los ${limite} caracteres.`);
+    }
+
+    return limpio;
+}
+
 async function listarNotificaciones(usuarioId, { page, limit, leido, tipo } = {}) {
     if (!usuarioId) {
         return {
@@ -31,6 +89,16 @@ async function listarNotificaciones(usuarioId, { page, limit, leido, tipo } = {}
             limit: LIMITE_POR_DEFECTO,
             totalPages: 0
         };
+    }
+
+    const filtroLeido = normalizarBooleano(leido);
+
+    if (filtroLeido === null) {
+        throw errorValidacion('El filtro "leido" debe ser true o false.');
+    }
+
+    if (tipo !== undefined && tipo !== null) {
+        validarTipo(tipo);
     }
 
     const { pagina, limite, offset } = normalizarPaginacion({ page, limit });
@@ -84,6 +152,25 @@ async function buscarNotificacion(usuarioId, notificacionId) {
 }
 
 async function marcarNotificacionLeida(usuarioId, notificacionId) {
+    if (!usuarioId || !notificacionId) return null;
+
+    return Notificacion.findOne({
+        where: {
+            notificacion_id: notificacionId,
+            usuario_id: usuarioId
+        }
+    });
+}
+
+async function marcarNotificacionLeida(usuarioId, notificacionId) {
+    if (!usuarioId || !notificacionId) {
+        throw errorValidacion('usuarioId y notificacionId son obligatorios.');
+    }
+
+    if (!UUID_REGEX.test(notificacionId)) {
+        throw errorValidacion('El ID de la notificación no es válido.');
+    }
+
     const notificacion = await buscarNotificacion(usuarioId, notificacionId);
 
     if (!notificacion) {
@@ -138,7 +225,44 @@ async function crearNotificacion({
     url = null,
     transaction = null
 }) {
-    if (!usuarioId || !tipo || !contenido) return null;
+
+    if (!usuarioId) {
+        throw errorValidacion('usuarioId es obligatorio.');
+    }
+
+    if (typeof usuarioId !== 'string' || !UUID_REGEX.test(usuarioId)) {
+        throw errorValidacion('El usuarioId no es un UUID válido.');
+    }
+
+    validarTipo(tipo);
+
+    const contenidoNormalizado = normalizarTexto(contenido, 'contenido', { obligatorio: true });
+    const tituloNormalizado = normalizarTexto(titulo, 'titulo');
+    const urlNormalizada = normalizarTexto(url, 'url');
+
+    let referenciaNormalizada = null;
+
+    if (referenciaId !== undefined && referenciaId !== null) {
+        if (typeof referenciaId !== 'string' || !UUID_REGEX.test(referenciaId)) {
+            throw errorValidacion('referenciaId no es un UUID válido.');
+        }
+        referenciaNormalizada = referenciaId;
+    }
+
+    return Notificacion.create(
+        {
+            usuario_id: usuarioId,
+            tipo,
+            titulo: tituloNormalizado,
+            contenido: contenidoNormalizado,
+            referencia_id: referenciaNormalizada,
+            url: urlNormalizada,
+            leido: false
+        },
+        transaction ? { transaction } : undefined
+    );
+
+    /*if (!usuarioId || !tipo || !contenido) return null;
 
     return Notificacion.create(
         {
@@ -150,7 +274,7 @@ async function crearNotificacion({
             url
         },
         transaction ? { transaction } : undefined
-    );
+    );*/
 }
 
 module.exports = {

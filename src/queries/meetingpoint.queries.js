@@ -1,4 +1,4 @@
-const {puntoEncuentro, PuntoEncuentro} = require ('../models/asociaciones')
+const {PuntoEncuentro} = require ('../models/asociaciones')
 
 async function buscarPuntosEncuentro(){
     return PuntoEncuentro.findAll({
@@ -8,14 +8,20 @@ async function buscarPuntosEncuentro(){
 
 
 async function buscarPuntosEncuentroPorId(puntoEncuentroId){
+    if(!puntoEncuentroId) return null
     return PuntoEncuentro.findByPk(puntoEncuentroId);
 }
 
 async function crearPuntoEncuentro(puntoEncuentroData) {
+  if(!puntoEncuentroData) return null
   return PuntoEncuentro.create(puntoEncuentroData);
 }
 
 async function actualizarPuntoEncuentro(puntoEncuentroId, datos) {
+  if(!puntoEncuentroId || !datos || Object.keys(datos).length === 0){
+    return null;
+  }
+
   await PuntoEncuentro.update(datos, {
     where: { punto_encuentro_id: puntoEncuentroId }
   });
@@ -24,6 +30,8 @@ async function actualizarPuntoEncuentro(puntoEncuentroId, datos) {
 }
 
 async function eliminarPuntoEncuentro(puntoEncuentroId) {
+  if(!puntoEncuentroId) return 0;
+
   return PuntoEncuentro.destroy({
     where: { punto_encuentro_id: puntoEncuentroId }
   });
