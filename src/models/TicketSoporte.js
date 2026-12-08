@@ -7,9 +7,26 @@ const TicketSoporte = sequelize.define('TicketSoporte', {
     defaultValue: DataTypes.UUIDV4,
     primaryKey: true
   },
+  asunto: {
+    type: DataTypes.STRING(200),
+    allowNull: false
+  },
+  descripcion: {
+    type: DataTypes.TEXT,
+    allowNull: false
+  },
+  estado: {
+    type: DataTypes.ENUM('abierto', 'en_proceso', 'cerrado'),
+    allowNull: false,
+    defaultValue: 'abierto'
+  },
+  respuesta: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
   transaccion_id: {
     type: DataTypes.UUID,
-    allowNull: false
+    allowNull: true
   },
   usuario_id: {
     type: DataTypes.UUID,
@@ -17,7 +34,7 @@ const TicketSoporte = sequelize.define('TicketSoporte', {
   },
   usuario_administrador_id: {
     type: DataTypes.UUID,
-    allowNull: false
+    allowNull: true
   },
   fecha: {
     type: DataTypes.DATE,

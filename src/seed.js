@@ -153,6 +153,8 @@ async function seed() {
       }, { transaction: t });
 
       const ticket = await TicketSoporte.create({
+        asunto: 'Problema con el producto',
+        descripcion: 'El producto recibido no coincide con la descripción del anuncio.',
         transaccion_id: transaccion.transaccion_id,
         usuario_id: comprador.usuario_id,
         usuario_administrador_id: admin.usuario_id
