@@ -1,23 +1,29 @@
-const {Favorito, Producto, ImagenProducto} = require('../models/asociaciones');
+const {
+  Favorito, 
+  Producto, 
+  ImagenProducto
+} = require('../models/asociaciones');
 
 async function agregarProductofavorito(usuarioId, productoId){
-    if(!usuarioId || !productoId) return null;
+  if(!usuarioId || !productoId) return null;
 
-    const product = await Producto.findByPk(productoId, {
-        attributes:['producto_id']
-});
-if(!product) return null;
+  const product = await Producto.findByPk(productoId, {
+    attributes:['producto_id']
+  });
+    
+  if(!product) return null;
 
-const [favorite, created] = await Favorito.findOrCreate({
+  const [favorite, created] = await Favorito.findOrCreate({
     where:{
-        usuario_id: usuarioId,
-        producto_id: productoId
+      usuario_id: usuarioId,
+      producto_id: productoId
     },
     defaults:{
-        usuario_id: usuarioId,
-        producto_id: productoId
+      usuario_id: usuarioId,
+      producto_id: productoId
     }
   });
+  
   return {favorite, created}
 }
 
@@ -29,7 +35,6 @@ async function eliminarProductofavorito(usuarioId, productoId){
         where:{
             usuario_id: usuarioId,
             producto_id: productoId
-
         }
     });
 }

@@ -1,5 +1,11 @@
 const { Op } = require('sequelize');
-const { Usuario, Producto, Conversacion, Bloqueo, Mensaje } = require('../models/asociaciones');
+const { 
+  Usuario, 
+  Producto, 
+  Conversacion, 
+  Bloqueo, 
+  Mensaje 
+} = require('../models/asociaciones');
 
 const atributosUsuario = ['usuario_id', 'nombre_usuario', 'reputacion', 'verificado'];
 const atributosProducto = ['producto_id', 'titulo', 'precio', 'estado_publi'];

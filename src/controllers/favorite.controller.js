@@ -1,4 +1,11 @@
-const{agregarProductofavorito, eliminarProductofavorito, buscarProductosFavoritos} = require('../queries/favorite.queries');
+const {
+    agregarProductofavorito, 
+    eliminarProductofavorito, 
+    buscarProductosFavoritos
+} = require('../queries/favorite.queries');
+
+// Validación rápida de UUID v4 / formato UUID estándar
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function addFavorite(req, res, next){
     try{
@@ -8,6 +15,13 @@ async function addFavorite(req, res, next){
             return res.status(400).json({
                 ok:false, 
                 mensaje: 'Debes indicar producto_id'
+            });
+        }
+
+        if(!UUID_REGEX.test(product_id)){
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El ID de producto no es válido.'
             });
         }
 
@@ -42,6 +56,13 @@ async function removeFavorite(req, res, next){
             });
         }
 
+        if(!UUID_REGEX.test(product_id)){
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El ID de producto no es válido.'
+            });
+        }
+
         const deleted = await eliminarProductofavorito(req.usuario.usuario_id, product_id);
 
         if (deleted === 0){
@@ -62,8 +83,8 @@ async function removeFavorite(req, res, next){
 
 async function showFavorite (req, res, next){
     try{
-        const favorites = await buscarProductosFavoritos(req.usuario.usuario_id);
-        return res.status(200).json({ok:true, favorites})
+        const favorite = await buscarProductosFavoritos(req.usuario.usuario_id);
+        return res.status(200).json({ok:true, favorite})
     }catch (error){
         return next(error);
     }

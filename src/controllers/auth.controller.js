@@ -158,15 +158,16 @@ async function forgotPassword(req, res, next){
 
     const user = await buscarUsuarioPorEmail(email);
 
-    if(!user) return res.status(200).json({ok: true, mensaje: "Si el correo esta registrado, recibiras un enlace "});
+    if(!user) return res.status(200).json({ok: true, mensaje: "Si el correo esta registrado, recibiras un enlace"});
 
-    const temporalToken = jwt.sign({ email: user.email}, jwt_palabra_secreta, {expiresIn: '10m'})
+    const temporalToken = jwt.sign({ email: user.email}, jwt_secreta, {expiresIn: '10m'})
+    //Hacer el token de un sólo uso y firmarlo con una clave secreta distinta del token de sesion
 
     const urlRecoverPassword = `${process.env.Frontend_URL}/reset-password/${temporalToken}`
 
-    console.log(urlRecoverPassword)
+    //Habria que enviar un email al usuario con el link y el token con expiracion de 10 minutos (JTI)
 
-    return res.status(200).json({ok: true, mensaje:'Se ha enviado un correo con instrucciones para restablecer la contraseña'})
+    return res.status(200).json({ok: true, mensaje:'Si el correo esta registrado, recibiras un enlace'})
 
   } catch (error) {
 
@@ -188,19 +189,23 @@ async function resetPassword(req, res, next){
     let userDecoded;
 
     try{
-      userDecoded = jwt.verify(token, jwt_palabra_secreta);
+      userDecoded = jwt.verify(token, jwt_secreta);
     } catch (error) {
-      return res.status(400).json({ok:false, mensaje: 'Token invalido'})
+      return res.status(400).json({ok:false, mensaje: 'Token invalido'});
     }
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
     const user = await buscarUsuarioPorEmail(userDecoded.email);
 
-    const updateAnswer = await actualizarHashUsuario(user.id, hashedPassword);
+    if(!user){
+      return res.status(400).json({ok:false, mensaje: 'No existe el usuario'});
+    }
+
+    const updateAnswer = await actualizarHashUsuario(user.usuario_id, hashedPassword);
 
     if(!updateAnswer) return res.status(500).json({ok: false, mensaje: "No se pudo actualizar la contraseña"})
 
-    signAndAttachToken(res, (userDecoded.email))
+    signAndAttachToken(res, user)
 
     return res.status(200).json({ok: true, mensaje: "Contraseña actualizada"});
 

@@ -75,6 +75,22 @@ async function runSeed() {
     }
 
     // 2. Categorías (primero padres, luego subcategorías)
+    const catCochesId = '22222222-2222-4222-8222-222222222201';
+    const catMotosId = '22222222-2222-4222-8222-222222222201';
+    const catMotorAccesoriosId = '22222222-2222-4222-8222-222222222201';
+    const catModaAccesoriosId = '22222222-2222-4222-8222-222222222201';
+    const catInmobiliariaId = '22222222-2222-4222-8222-222222222201';
+    const catDeporteOcioId = '22222222-2222-4222-8222-222222222201';
+    const catBicicletasId = '22222222-2222-4222-8222-222222222201';
+    const catHogarJardinId = '22222222-2222-4222-8222-222222222201';
+    const catElectrodomesticosId = '22222222-2222-4222-8222-222222222201';
+    const catCineLibrosMusicaId = '22222222-2222-4222-8222-222222222201';
+    const catNinosBebesId = '22222222-2222-4222-8222-222222222201';
+    const catColeccionismoId = '22222222-2222-4222-8222-222222222201';
+    const catConstruccionReformasId = '22222222-2222-4222-8222-222222222201';
+    const catIndustriaAgriculturaId = '22222222-2222-4222-8222-222222222201';
+    const catEmpleoId = '22222222-2222-4222-8222-222222222201';
+    const catServiciosId = '22222222-2222-4222-8222-222222222201';
     const catElectronicaId = '22222222-2222-4222-8222-222222222201';
     const catHogarId = '22222222-2222-4222-8222-222222222202';
     const subAudioId = '22222222-2222-4222-8222-222222222203';

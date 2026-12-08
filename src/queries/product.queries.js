@@ -1,6 +1,8 @@
 const { Op, fn, col } = require('sequelize');
-const { Usuario, Producto, ImagenProducto, Valoracion, Logro, UsuarioLogro, Favorito, Conversacion, Bloqueo,
-TicketSoporte, Transaccion, PuntoEncuentro } = require('../models/asociaciones');
+const { 
+  Producto, 
+  ImagenProducto 
+} = require('../models/asociaciones');
 
 async function buscarProductosPorUsuario(usuarioId){
   if (!usuarioId) return [];
@@ -21,4 +23,19 @@ async function buscarProductosPorUsuario(usuarioId){
     order: [['fecha_publi', 'DESC']]
   });
 }
-module.exports = { buscarProductosPorUsuario }
+
+const crearProducto = async (productoData) => {
+  return await Producto.create(productoData)
+}
+
+const buscarProductoPorId = async (productoId) => {
+  return await Producto.findByPk(productoId)
+}
+
+const eliminarProducto = async (productoId) => {
+  return await Producto.destroy({
+    where: { producto_id: productoId }
+  })
+}
+
+module.exports = { buscarProductosPorUsuario, crearProducto, buscarProductoPorId, eliminarProducto }
