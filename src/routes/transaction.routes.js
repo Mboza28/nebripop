@@ -1,9 +1,9 @@
 const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
-const { 
-  startShopping, 
-  startSwap, 
-  selectProductToBarter 
+const {
+  startShopping,
+  startSwap,
+  createBarterOffer
 } = require('../controllers/transactions.controller');
 
 const router = express.Router();
@@ -14,7 +14,7 @@ router.post('/buy', verifyToken, startShopping);
 //TRUEQUES
 router.put('/barter', verifyToken, startSwap)
 
-router.post('/barter/offer', verifyToken, selectProductToBarter)
+router.post('/barter/offer', verifyToken, createBarterOffer)
 
 
 module.exports = router;

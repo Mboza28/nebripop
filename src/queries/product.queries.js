@@ -24,4 +24,18 @@ async function buscarProductosPorUsuario(usuarioId){
   });
 }
 
-module.exports = { buscarProductosPorUsuario }
+const crearProducto = async (productoData) => {
+  return await Producto.create(productoData)
+}
+
+const buscarProductoPorId = async (productoId) => {
+  return await Producto.findByPk(productoId)
+}
+
+const eliminarProducto = async (productoId) => {
+  return await Producto.destroy({
+    where: { producto_id: productoId }
+  })
+}
+
+module.exports = { buscarProductosPorUsuario, crearProducto, buscarProductoPorId, eliminarProducto }
