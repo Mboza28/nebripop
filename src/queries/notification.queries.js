@@ -129,8 +129,6 @@ async function eliminarNotificacion(usuarioId, notificacionId) {
     });
 }
 
-// Helper reutilizable para que otros flujos (chat, transacciones, valoraciones...)
-// puedan generar notificaciones sin repetir la lógica de creación.
 async function crearNotificacion({
     usuarioId,
     tipo,

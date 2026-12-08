@@ -1,5 +1,9 @@
-const { buscarProductosPorUsuario, crearProducto, eliminarProducto } = require('../queries/product.queries');
-const { searchCategoriesById } = require('../queries/categories.queries')
+const { 
+    buscarProductosPorUsuario, 
+    crearProducto, 
+    eliminarProducto 
+  } = require('../queries/product.queries');
+const { buscarCategoriaPorId } = require('../queries/category.queries')
 
 async function showProductsProfile(req, res, next) {
   try {
@@ -16,7 +20,7 @@ const createNewProduct = async (req, res, next) => {
     const { nombreProducto, descripcionProducto, caracteristicasProducto, precioProducto, categoriaId } = req.body
     const sellerId = req.usuario.usuario_id
 
-    const category = await searchCategoriesById(categoriaId)
+    const category = await buscarCategoriaPorId(categoriaId)
     if(!category){
       return res.status(400).json({ok: false, mensaje: 'La categoría no existe.'})
     }
