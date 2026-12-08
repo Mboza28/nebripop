@@ -1,6 +1,15 @@
-const { Op, fn, col } = require('sequelize');
-const { Usuario, Producto, ImagenProducto, Valoracion, Logro, UsuarioLogro, Favorito, Conversacion, Bloqueo,
-TicketSoporte, Transaccion, PuntoEncuentro } = require('../models/asociaciones');
+const { Op } = require('sequelize');
+const { 
+  Usuario, 
+  Producto, 
+  Valoracion, 
+  Logro, 
+  UsuarioLogro, 
+  Bloqueo,
+  TicketSoporte, 
+  Transaccion, 
+  PuntoEncuentro 
+} = require('../models/asociaciones');
 
 async function buscarUsuarioPorEmail(email, incluirHash = false){
   if (!email) return null;
@@ -37,6 +46,14 @@ async function buscarUsuarioPorId(usuarioId){
     attributes: {
       exclude: ['hash']
     }
+  });
+}
+
+async function buscarUsuarioPublicoPorId(usuarioId){
+  if(!usuarioId) return null;
+
+  return Usuario.findByPk(usuarioId,{
+    attributes: ['usuario_id', 'nombre_usuario', 'reputacion', 'biografia', 'verificado', 'creado_en', 'rol']
   });
 }
 
@@ -95,8 +112,6 @@ async function buscarLogrosUsuario (usuarioId){
   });
 }
 
-
-
 async function buscarUsuariosBloqueados(usuarioId){
   if(!usuarioId) return [];
   return Bloqueo.findAll({
@@ -114,23 +129,36 @@ async function buscarUsuariosBloqueados(usuarioId){
   })
 }
 
-async function añadirUsuarioBloqueado(usuarioId, motivo{
-  if(!usuarioId || !motivo) return [];
-  
-  const usuarioCreado = await Bloqueo.create(datosUsuario);
+async function añadirUsuarioBloqueado({usuarioId, usuarioBloqueadoId, motivo}){
+  const[bloqueo, creado] = await Bloqueo.findOrCreate({
+    where: {
+      usuario_id: usuarioId,
+      usuario_bloqueado_id: usuarioBloqueadoId,
+    },
+    defaults: {
+      usuario_id: usuarioId,
+      usuario_bloqueado_id: usuarioBloqueadoId,
+      motivo: motivo || null,
+    },
+  });
 
-  return Bloqueo.findByPk(usuarioCreado.usuario_id, {
-    attributes: {
-      exclude: ['hash']
+  return { bloqueo, creado };
+}
+
+async function eliminarUsuarioBloqueado(usuarioId, usuarioBloqueadoId){
+  return Bloqueo.destroy({
+    where:{
+      usuario_id: usuarioId,
+      usuario_bloqueado_id: usuarioBloqueadoId
     }
   });
-})
+}
 
 async function buscarTicketsSoporteUsuario(usuarioId){
   if(!usuarioId) return [];
   return TicketSoporte.findAll({
     where:{
-    usuario_id: Usuario
+    usuario_id: usuarioId
     },
     include:[
       {
@@ -169,7 +197,7 @@ async function buscarTransaccionUsuario(usuarioId){
       {
         model: Usuario,
         as: 'comprador',
-        attributes:['usuario_id', 'nombre_usuario', 'reputacion', verificado]
+        attributes:['usuario_id', 'nombre_usuario', 'reputacion', 'verificado']
       },
       {
         model: Usuario,
@@ -209,20 +237,18 @@ async function buscarTransaccionUsuario(usuarioId){
   })
 }
 
-
-
-
 module.exports = {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
   buscarUsuarioPorId,
+  buscarUsuarioPublicoPorId,
   crearUsuario,
   actualizarHashUsuario,
   buscarValoracionesUsuario,
   buscarLogrosUsuario,
-  buscarProductosFavoritos,
   buscarUsuariosBloqueados,
   añadirUsuarioBloqueado,
+  eliminarUsuarioBloqueado,
   buscarTicketsSoporteUsuario,
-  buscarTransaccionUsuario
+  buscarTransaccionUsuario  
 };

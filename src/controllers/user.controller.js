@@ -1,27 +1,69 @@
-const { buscarUsuarioPorId, buscarValoracionesUsuario, buscarLogrosUsuario, 
-        buscarUsuariosBloqueados, buscarTicketsSoporteUsuario, buscarTransaccionUsuario
+const { 
+    buscarUsuarioPublicoPorId, 
+    buscarUsuarioPorId, 
+    buscarValoracionesUsuario, 
+    buscarLogrosUsuario, 
+    buscarUsuariosBloqueados, 
+    buscarTicketsSoporteUsuario, 
+    buscarTransaccionUsuario,
+    añadirUsuarioBloqueado, 
+    eliminarUsuarioBloqueado
 } = require('../queries/user.queries');
 
 // Validación rápida de UUID v4 / formato UUID estándar
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-async function showProfile(req, res, next) {
+async function showMyProfile(req, res, next){
   try {
     const user = await buscarUsuarioPorId(req.usuario.usuario_id);
 
     if (!user) {
-      return res.status(404).json({ ok: false, mensaje: 'Usuario no encontrado' });
+      return res.status(404).json({ 
+        ok: false, 
+        mensaje: 'Usuario no encontrado'
+    });
     }
 
-    return res.status(200).json({ ok: true, user });
+    return res.status(200).json({ 
+        ok: true, 
+        user
+    });
   } catch (error) {
     return next(error);
   }
 }
 
+async function showProfile(req, res, next){
+    try {
+        const userId = req.params.id;
+
+        if (!UUID_REGEX.test(userId)) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El ID de usuario no es válido.',
+            });
+        }
+
+        const user = await buscarUsuarioPublicoPorId(userId);
+
+        if (!user) {
+            return res.status(404).json({ 
+                ok: false, 
+                mensaje: 'Usuario no encontrado'
+            });
+        }
+
+        return res.status(200).json({ 
+            ok: true, 
+            user
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+}
+
 async function showReviewsUser(req, res, next){
-    
     try{
         const { id } = req.params;
 
@@ -29,10 +71,14 @@ async function showReviewsUser(req, res, next){
             return res.status(400).json({
                 ok: false,
                 mensaje: 'El ID de usuario no es válido.',
-        });
-    }
+            });
+        }
+
         const scores = await buscarValoracionesUsuario(id);
-        return res.status(200).json({ok: true, scores});
+        return res.status(200).json({
+            ok: true, 
+            scores
+        });
     }catch (error){
         return next(error);
     }
@@ -41,7 +87,10 @@ async function showReviewsUser(req, res, next){
 async function showAchievements(req, res, next){
     try{
         const achievements = await buscarLogrosUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok: true, achievements})
+        return res.status(200).json({
+            ok: true, 
+            achievements
+        });
     }catch (error){
         return next(error);
     }
@@ -49,8 +98,11 @@ async function showAchievements(req, res, next){
 
 async function showBlockedUsers(req, res, next){
     try{
-        const bloqueados = await buscarUsuariosBloqueados(req.usuario.usuario_id);
-        return res.status(200).json({ok:true, bloqueados})
+        const blocked = await buscarUsuariosBloqueados(req.usuario.usuario_id);
+        return res.status(200).json({
+            ok:true, 
+            blocked
+        })
     }catch (error){
         return next(error);
     }
@@ -58,16 +110,98 @@ async function showBlockedUsers(req, res, next){
 
 async function addBlockedUser(req, res, next){
     try {
-        const nuevoBloqueo = await 
+        const user_id = req.usuario.usuario_id;
+        const {blocked_user_id, reason} = req.body || {};
+
+        if(!blocked_user_id){
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'Debes indicar el usuario que quieres bloquear.'
+            });
+        }
+
+        if(!UUID_REGEX.test(blocked_user_id)){
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El ID de usuario no es válido.'
+            });
+        }
+
+        if (String(user_id) === String(blocked_user_id)) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'No puedes bloquearte a ti mismo.'
+            });
+        }
+
+        if (reason != null && (typeof reason !== 'string' || reason.trim().length > 250)) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El motivo no puede superar los 250 caracteres.'
+            });
+        }
+
+        const user = await buscarUsuarioPorId(blocked_user_id);
+        if(!user){
+            return res.status(404).json({
+                ok: false,
+                mensaje: 'El usuario no existe'
+            })
+        }
+
+        const { bloqueo: block, creado: created } = await añadirUsuarioBloqueado({
+            usuarioId: user_id,
+            usuarioBloqueadoId: blocked_user_id,
+            motivo: reason ? reason.trim() : null
+        });
+
+        return res.status(created ? 201 : 200).json({
+            ok: true,
+            mensaje: created
+                ? 'Usuario bloqueado correctamente.'
+                : 'El usuario ya estaba bloqueado.',
+            block,
+            created
+        });
+
     } catch (error) {
-        
+        return next(error);
+    }
+}
+
+async function removeBlockedUser(req, res, next){
+    try {
+        const userId = req.usuario.usuario_id;
+        const userBlockedId = req.params.id;
+
+        if(!userId || !userBlockedId){
+            return res.status(400).json({ok: false, mensaje: "Falta algún ID necesario."});
+        }
+
+        if(!UUID_REGEX.test(userBlockedId)){
+            return res.status(400).json({ok: false, mensaje: "El ID de usuario bloqueado no es válido."});
+        }
+
+        const removed = await eliminarUsuarioBloqueado(userId, userBlockedId);
+
+        if(removed === 0){
+            return res.status(404).json({ ok: false, mensaje: "Ese usuario no está bloqueado."})
+        }
+
+        return res.status(200).json({ ok: true, mensaje: 'Usuario desbloqueado correctamente.'})
+
+    } catch (error) {
+        return next(error);
     }
 }
 
 async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
     try{
         const tickets = await buscarTicketsSoporteUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok:true}, tickets)
+        return res.status(200).json({
+            ok:true, 
+            tickets
+        });
     }catch (error){
         return next(error)
     }
@@ -76,11 +210,23 @@ async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
 async function mostrarTransaccionUsuarioPerfil(req, res, next){
     try{
         const transacciones = await buscarTransaccionUsuario(req.usuario.usuario_id);
-        return res.status(200).json({ok:true}, transacciones)
+        return res.status(200).json({
+            ok:true, 
+            transacciones
+        });
     }catch (error){
         return next(error)
     }
 }
 
-module.exports = { showProfile, showReviewsUser, showAchievements, mostrarProductosfavoritosPerfil,
-    showBlockedUsers, mostrarTicketsSoporteUsuarioPerfil, mostrarTransaccionUsuarioPerfil};
+module.exports = { 
+    showProfile, 
+    showMyProfile, 
+    showReviewsUser, 
+    showAchievements, 
+    addBlockedUser, 
+    removeBlockedUser,
+    showBlockedUsers, 
+    mostrarTicketsSoporteUsuarioPerfil, 
+    mostrarTransaccionUsuarioPerfil
+};

@@ -4,7 +4,7 @@ const {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
   crearUsuario,
-  actualizarPasswordUsuario,
+  actualizarHashUsuario,
 } = require('../queries/user.queries');
 
 const salt = 10;
@@ -39,7 +39,7 @@ function signAndAttachToken(res, user) {
 
 async function register(req, res, next) {
   try {
-    const { email, nombre_usuario, password } = req.body;
+    const { email, nombre_usuario, password } = req.body || {};
 
     if (!email || !nombre_usuario || !password) {
       return res.status(400).json({
@@ -96,7 +96,7 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     if (!email || !password) {
       return res.status(400).json({
@@ -137,38 +137,37 @@ async function login(req, res, next) {
 }
 
 async function logout(req, res, next) {
-try{
-  
-  res.clearCookie('nebripop_token', {path: '/'})
+  try{
 
-  return res.status(200).json({ok:true, mensaje: "Sesión cerrada correctamente. Token eliminado." });
-} catch (error) {
-  return next(error);
+    res.clearCookie('nebripop_token', {path: '/'})
+    return res.status(200).json({
+      ok:true, 
+      mensaje: "Sesión cerrada correctamente. Token eliminado." 
+    });
 
+  } catch (error) {
+    return next(error);
+  }
 }
-}
-
-
-
-
 
 async function forgotPassword(req, res, next){
   try {
-    const { email } = req.body;
+    const { email } = req.body || {};
 
     if(!email) return res.status(400).json({ok: false,mensaje: "Email obligatorio" });
 
     const user = await buscarUsuarioPorEmail(email);
 
-    if(!user) return res.status(200).json({ok: true, mensaje: "Si el correo esta registrado, recibiras un enlace "});
+    if(!user) return res.status(200).json({ok: true, mensaje: "Si el correo esta registrado, recibiras un enlace"});
 
-    const temporalToken = jwt.sign({ email: user.email}, jwt_palabra_secreta, {expiresIn: '10m'})
+    const temporalToken = jwt.sign({ email: user.email}, jwt_secreta, {expiresIn: '10m'})
+    //Hacer el token de un sólo uso y firmarlo con una clave secreta distinta del token de sesion
 
     const urlRecoverPassword = `${process.env.Frontend_URL}/reset-password/${temporalToken}`
 
-    console.log(urlRecoverPassword)
+    //Habria que enviar un email al usuario con el link y el token con expiracion de 10 minutos (JTI)
 
-    return res.status(200).json({ok: true, mensaje:'Se ha enviado un correo con instrucciones para restablecer la contraseña'})
+    return res.status(200).json({ok: true, mensaje:'Si el correo esta registrado, recibiras un enlace'})
 
   } catch (error) {
 
@@ -190,19 +189,23 @@ async function resetPassword(req, res, next){
     let userDecoded;
 
     try{
-      userDecoded = jwt.verify(token, jwt_palabra_secreta);
+      userDecoded = jwt.verify(token, jwt_secreta);
     } catch (error) {
-      return res.status(400).json({ok:false, mensaje: 'Token invalido'})
+      return res.status(400).json({ok:false, mensaje: 'Token invalido'});
     }
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
     const user = await buscarUsuarioPorEmail(userDecoded.email);
 
-    const updateAnswer = await actualizarHashUsuario(user.id, hashedPassword);
+    if(!user){
+      return res.status(400).json({ok:false, mensaje: 'No existe el usuario'});
+    }
+
+    const updateAnswer = await actualizarHashUsuario(user.usuario_id, hashedPassword);
 
     if(!updateAnswer) return res.status(500).json({ok: false, mensaje: "No se pudo actualizar la contraseña"})
 
-    signAndAttachToken(res, (userDecoded.email))
+    signAndAttachToken(res, user)
 
     return res.status(200).json({ok: true, mensaje: "Contraseña actualizada"});
 
@@ -210,22 +213,6 @@ async function resetPassword(req, res, next){
     return next(error);
 
   }
-
-}
-
-async function updatePasswordInDatabase(email, hashedPassword) {
-
-  const query = 'UPDATE usuarios SET hash = ? WHERE email = ?';
-
-  try{
-
-    const [answer] = await db.query(query, [hashedPassword, email]);
-    return answer;
-  } catch (error) {
-    console.error('Error al actualizar la contraseña en la base de datos:', error);
-    throw error;
-  }
-
 }
 
 module.exports = {

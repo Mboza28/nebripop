@@ -1,11 +1,12 @@
 const {
-    buscarChatUsuario, obtenerConversacionPorId, crearNuevoChat,
-    buscarMensajesConversacion, crearMensaje
+    buscarChatUsuario, 
+    obtenerConversacionPorId, 
+    crearNuevoChat,
+    buscarMensajesConversacion, 
+    crearMensaje
 } = require('../queries/chat.queries');
 
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function showChats(req, res, next){
     try{
@@ -208,4 +209,9 @@ async function sendMessage(req, res, next) {
     }
 }
 
-module.exports = { showChats, addChat, showMessages, sendMessage }
+module.exports = { 
+    showChats, 
+    addChat, 
+    showMessages, 
+    sendMessage 
+}

@@ -33,7 +33,7 @@ const Transaccion = sequelize.define('Transaccion', {
   },
   precio_final: {
     type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
+    allowNull: true,
   },
   estado: {
     type: DataTypes.ENUM('pendiente', 'aceptada', 'en_curso', 'completada', 'cancelada'),
