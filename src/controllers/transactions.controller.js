@@ -151,6 +151,7 @@ async function viewTransactions(req, res, next) {
 
 async function viewTransactionsDetails(req, res, next){
   try{
+    const {transaccion_id} = req.params;
 
   }catch(error){
     return next(error);
@@ -218,4 +219,4 @@ async function linkMeetingPoint(req, res, next) {
 
 
 
-module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint, viewTransactions };
+module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint, viewTransactions, viewTransactionsDetails };

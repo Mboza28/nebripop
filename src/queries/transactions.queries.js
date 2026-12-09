@@ -1,5 +1,5 @@
 const { Op, fn, col } = require('sequelize');
-const { Transaccion, PuntoEncuentro, Usuario } = require('../models/asociaciones');
+const { Transaccion, PuntoEncuentro, Usuario, Producto } = require('../models/asociaciones');
 
 async function createBarter(comprador_id, vendedor_id, producto_id, producto_trueque_id) {
 
@@ -46,12 +46,14 @@ async function verDetallesTransaccion(transaccion_id) {
     where: {
       transaccion_id: transaccion_id
     },
-    attributes: ['transaccion_id'],
+    attributes: ['fecha', 'estado', 'transaccion_id', 'tipo', 'precio_final'],
     include: [
       { model: Usuario, as: "comprador", attributes: ['nombre'] },
-      { model: Usuario, as: "vendedor", attributes: ['nombre'] }
+      { model: Usuario, as: "vendedor", attributes: ['nombre'] },
+      { model: Producto, as: "producto", attributes: ['titulo'] },
+      { model: Producto, as: "productoTrueque", attributes: ['titulo'] }
     ]
   });
 }
 
-module.exports = { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion, verTransacciones };
+module.exports = { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion, verTransacciones, verDetallesTransaccion };
