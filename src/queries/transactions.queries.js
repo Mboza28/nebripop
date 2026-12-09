@@ -3,14 +3,14 @@ const { Transaccion, PuntoEncuentro } = require('../models/asociaciones');
 
 async function createBarter(comprador_id, vendedor_id, producto_id, producto_trueque_id) {
 
-    return await Transaccion.create({
-        comprador_id: comprador_id,
-        vendedor_id: vendedor_id,
-        producto_id: producto_id,
-        producto_trueque_id: producto_trueque_id,
-        tipo: "trueque",
-        estado: "pendiente",
-    })
+  return await Transaccion.create({
+    comprador_id: comprador_id,
+    vendedor_id: vendedor_id,
+    producto_id: producto_id,
+    producto_trueque_id: producto_trueque_id,
+    tipo: "trueque",
+    estado: "pendiente",
+  })
 }
 
 async function buscarTransaccionPorId(transaccionId) {
@@ -28,4 +28,15 @@ async function asignarPuntoEncuentroATransaccion(transaccionId, puntoEncuentroId
   });
 }
 
-module.exports = { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion };
+async function verTransacciones(usuario_id) {
+  return await Transaccion.findAll({
+    where: {
+      [Op.or]: [
+        { comprador_id: usuario_id },
+        { vendedor_id: usuario_id }
+      ]
+    }
+  })
+}
+
+module.exports = { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion, verTransacciones };
