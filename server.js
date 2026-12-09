@@ -1,5 +1,5 @@
-const app = require('./app.js')
-const sequelize = require ('./src/bbdd/conect.js')
+const app = require('./app.js');
+const sequelize = require ('./src/bbdd/conect.js');
 
 // Importamos la creación de un servidor de Socket.io
 const { Server } = require('socket.io');
@@ -24,12 +24,12 @@ async function startServer(){
       console.log('Un usuario se ha conectado');
 
       socket.on('disconnect', () => {
-        console.log('Un usuario se ha desconectado.')
+        console.log('Un usuario se ha desconectado.');
       });
 
       // cuando le llega un evento chat message, podemos hacer lo que queramos con él, como emitirlo al resto de usuarios
       socket.on('chat message', (message) => {
-        console.log('message: ' + message)
+        console.log('message: ' + message);
         io.emit('chat message', message);
       });
     })
@@ -41,7 +41,7 @@ async function startServer(){
     });
   
   } catch (err){
-    console.error(`Error: ${err.message}`)
+    console.error(`Error: ${err.message}`);
   }
 }
 
