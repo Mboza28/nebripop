@@ -141,29 +141,34 @@ async function rejectBarterOffer(req, res, next) {
 
 // HISTORIAL DE TRANSACCIONES 
 async function viewTransactions(req, res, next) {
-  const usuario_id = req.usuario.usuario_id;
+  try {
+    const usuario_id = req.usuario.usuario_id;
 
-  if (!usuario_id) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: "No se reconoce el usuario."
-    })
-  }
+    if (!usuario_id) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "No se reconoce el usuario."
+      })
+    }
 
-  const transacciones = await verTransacciones(usuario_id);
+    const transacciones = await verTransacciones(usuario_id);
 
-  if (!transacciones || transacciones.length === 0) {
+    if (!transacciones || transacciones.length === 0) {
+      return res.status(200).json({
+        ok: true,
+        mensajes: "No se ha encontrado ninguna transaccion en este perfil.",
+        transacciones: []
+      })
+    }
+
     return res.status(200).json({
       ok: true,
-      mensajes: "No se ha encontrado ninguna transaccion en este perfil.",
-      transacciones: []
+      transacciones
     })
+  } catch (error) {
+    return next(error);
   }
 
-  return res.status(200).json({
-    ok: true,
-    transacciones
-  })
 }
 
 //DETALLES DE LA TRANSACCION
