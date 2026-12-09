@@ -3,7 +3,11 @@
 const Producto = require('../models/Producto');
 const Transaccion = require('../models/Transaccion');
 const PuntoEncuentro = require('../models/PuntoEncuentro')
-const { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion, verTransacciones } = require('../queries/transactions.queries');
+const { createBarter,
+  buscarTransaccionPorId,
+  asignarPuntoEncuentroATransaccion,
+  verTransacciones,
+  verDetallesTransaccion } = require('../queries/transactions.queries');
 
 
 //COMPRAS
@@ -141,11 +145,44 @@ async function viewTransactions(req, res, next) {
     })
   }
 
-  res.status(200).json({
+  return res.status(200).json({
     ok: true,
     transacciones
   })
+}
 
+//DETALLES DE LA TRANSACCION
+
+async function viewTransactionsDetails(req, res, next) {
+  try {
+
+    const { transaccion_id } = req.params;
+
+    if (!transaccion_id) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Hubo un error en el id de la transacción."
+      })
+    }
+
+    const transaccion = await verDetallesTransaccion(transaccion_id);
+
+    if (!transaccion ||
+      (transaccion.comprador_id != req.usuario.usuario_id && transaccion.vendedor_id != req.usuario.usuario_id)) {
+      return res.status(404).json({
+        ok: true,
+        mensaje: "No se ha podido acceder a la transacción."
+      })
+    }
+
+    return res.status(200).json({
+      ok: true,
+      transaccion
+    })
+
+  } catch (error) {
+    return next(error);
+  }
 }
 
 //VINCULAR PUNTO DE ENCUENTRO A TRANSACCIÓN
@@ -209,4 +246,4 @@ async function linkMeetingPoint(req, res, next) {
 
 
 
-module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint };
+module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint, viewTransactions, viewTransactionsDetails };
