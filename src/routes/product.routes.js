@@ -10,8 +10,9 @@ const router = express.Router();
 
 router.get('/me', verifyToken, showProductsProfile);
 
-router.post('/create', authRol(['seller']), verifyToken, validateNewProduct, createNewProduct);
+//Hay que revisar esta ruta entera, controlador, querie, middleware
+router.post('/create', verifyToken, validateNewProduct, createNewProduct);
 
-router.delete('/:productId', authRol(['seller']), verifyToken, deleteProduct);
+router.delete('/:productId', verifyToken, deleteProduct);
 
 module.exports = router;
