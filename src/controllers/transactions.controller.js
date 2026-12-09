@@ -1,5 +1,3 @@
-
-
 const Producto = require('../models/Producto');
 const Transaccion = require('../models/Transaccion');
 const PuntoEncuentro = require('../models/PuntoEncuentro')
@@ -9,6 +7,7 @@ const { createBarter,
   verTransacciones,
   verDetallesTransaccion } = require('../queries/transactions.queries');
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 //COMPRAS
 async function startShopping(req, res, next) {
@@ -86,6 +85,15 @@ async function confirmBarterOffer(req, res, next) {
 
     //Obtenemos el ID por la url de la oferta.
     const { transaccion_id } = req.params;
+
+    //Verificar si el id tiene el formato UUID de nuestra base de datos.
+    if (!UUID_REGEX.test(transaccion_id)) {
+      res.status(400).json({
+        ok: false,
+        mensaje: "El id es invalido"
+      })
+    }
+
     //Obtengo el registro de la transaccion mediante el ID.
     const transaccion = await Transaccion.findByPk(transaccion_id);
 
@@ -108,6 +116,13 @@ async function rejectBarterOffer(req, res, next) {
   try {
 
     const { transaccion_id } = req.params;
+
+    if (!UUID_REGEX.test(transaccion_id)) {
+      res.status(400).json({
+        ok: false,
+        mensaje: "El id es invalido"
+      })
+    }
     const transaccion = await Transaccion.findByPk(transaccion_id);
 
     if (req.usuario.usuario_id != transaccion.vendedor_id) {
@@ -157,6 +172,13 @@ async function viewTransactionsDetails(req, res, next) {
   try {
 
     const { transaccion_id } = req.params;
+
+    if (!UUID_REGEX.test(transaccion_id)) {
+      res.status(400).json({
+        ok: false,
+        mensaje: "El id es invalido"
+      })
+    }
 
     if (!transaccion_id) {
       return res.status(400).json({
