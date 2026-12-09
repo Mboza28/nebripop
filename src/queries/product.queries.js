@@ -24,7 +24,7 @@ async function buscarProductosPorUsuario(usuarioId){
   });
 }
 
-const crearProducto = async (productoData) => {
+const crearProducto = async ({}) => {
   return await Producto.create(productoData)
 }
 

@@ -47,12 +47,12 @@ async function showSubcategories (req, res, next) {
         }
         
         return res.status(200).json({
-            ok: true, 
+            ok: true,
             mensaje: 'Subcategorias obtenidas'(subcategories),
             subcategories
         })
     } catch (error) {
-        return next(error)
+        return next(error);
     }
 }
 
