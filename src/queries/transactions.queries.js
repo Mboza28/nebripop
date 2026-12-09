@@ -1,5 +1,5 @@
 const { Op, fn, col } = require('sequelize');
-const { Transaccion, PuntoEncuentro } = require('../models/asociaciones');
+const { Transaccion, PuntoEncuentro, Usuario } = require('../models/asociaciones');
 
 async function createBarter(comprador_id, vendedor_id, producto_id, producto_trueque_id) {
 
@@ -37,6 +37,21 @@ async function verTransacciones(usuario_id) {
       ]
     }
   })
+}
+
+
+//NECESARIO UN JOIN
+async function verDetallesTransaccion(transaccion_id) {
+  return await Transaccion.findOne({
+    where: {
+      transaccion_id: transaccion_id
+    },
+    attributes: ['transaccion_id'],
+    include: [
+      { model: Usuario, as: "comprador", attributes: ['nombre'] },
+      { model: Usuario, as: "vendedor", attributes: ['nombre'] }
+    ]
+  });
 }
 
 module.exports = { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion, verTransacciones };

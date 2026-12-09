@@ -145,7 +145,16 @@ async function viewTransactions(req, res, next) {
     ok: true,
     transacciones
   })
+}
 
+//DETALLES DE LA TRANSACCION
+
+async function viewTransactionsDetails(req, res, next){
+  try{
+
+  }catch(error){
+    return next(error);
+  }
 }
 
 //VINCULAR PUNTO DE ENCUENTRO A TRANSACCIÓN
@@ -209,4 +218,4 @@ async function linkMeetingPoint(req, res, next) {
 
 
 
-module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint };
+module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint, viewTransactions };
