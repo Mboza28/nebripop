@@ -41,12 +41,13 @@ async function verTransacciones(usuario_id) {
 
 
 //NECESARIO UN JOIN
-async function verDetallesTransaccion(transaccion_id) {
+async function verDetallesTransaccion(transaccion_id, usuario_id) {
   return await Transaccion.findOne({
     where: {
-      transaccion_id: transaccion_id
+      transaccion_id: transaccion_id,
+      [Op.or]: [{ comprador_id: usuario_id }, { vendedor_id: usuario_id }]
     },
-    attributes: ['fecha', 'estado', 'transaccion_id', 'tipo', 'precio_final'],
+    attributes: ['fecha', 'estado', 'transaccion_id', 'tipo', 'precio_final', 'comprador_id', 'vendedor_id'],
     include: [
       { model: Usuario, as: "comprador", attributes: ['nombre'] },
       { model: Usuario, as: "vendedor", attributes: ['nombre'] },
