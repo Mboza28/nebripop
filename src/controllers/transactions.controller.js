@@ -278,4 +278,12 @@ async function linkMeetingPoint(req, res, next) {
   }
 }
 
-module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint, viewTransactions, viewTransactionsDetails };
+module.exports = { 
+  startShopping, 
+  startSwap, 
+  createBarterOffer, 
+  linkMeetingPoint, 
+  viewTransactions, 
+  viewTransactionsDetails, 
+  confirmBarterOffer,
+  rejectBarterOffer };
