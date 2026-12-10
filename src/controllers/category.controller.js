@@ -50,7 +50,7 @@ async function showSubcategories (req, res, next) {
             ok: true,
             mensaje: 'Subcategorias obtenidas'(subcategories),
             subcategories
-        })
+        });
     } catch (error) {
         return next(error);
     }
