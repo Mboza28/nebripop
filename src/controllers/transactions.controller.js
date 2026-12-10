@@ -74,18 +74,10 @@ async function createBarterOffer(req, res, next) {
   }
 }
 
-async function getInvoice(req, res, next) {
+async function generateInvoice(req, res, next) {
   try {
 
     const { transaccion_id } = req.params;
-
-    // Se repite demasaido
-    if (!UUID_REGEX.test(transaccion_id)) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: "El id es invalido"
-      })
-    }
 
     const transaccion = Transaccion.findByPk(transaccion_id);
 
@@ -101,14 +93,6 @@ async function confirmBarterOffer(req, res, next) {
 
     //Obtenemos el ID por la url de la oferta.
     const { transaccion_id } = req.params;
-
-    //Verificar si el id tiene el formato UUID de nuestra base de datos.
-    if (!UUID_REGEX.test(transaccion_id)) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: "El id es invalido"
-      })
-    }
 
     //Obtengo el registro de la transaccion mediante el ID.
     const transaccion = await Transaccion.findByPk(transaccion_id);
@@ -132,13 +116,6 @@ async function rejectBarterOffer(req, res, next) {
   try {
 
     const { transaccion_id } = req.params;
-
-    if (!UUID_REGEX.test(transaccion_id)) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: "El id es invalido"
-      })
-    }
     const transaccion = await Transaccion.findByPk(transaccion_id);
 
     if (req.usuario.usuario_id != transaccion.vendedor_id) {
@@ -190,13 +167,6 @@ async function viewTransactionsDetails(req, res, next) {
   try {
 
     const { transaccion_id } = req.params;
-
-    if (!UUID_REGEX.test(transaccion_id)) {
-      res.status(400).json({
-        ok: false,
-        mensaje: "El id es invalido"
-      })
-    }
 
     if (!transaccion_id) {
       return res.status(400).json({
@@ -286,4 +256,6 @@ module.exports = {
   viewTransactions, 
   viewTransactionsDetails, 
   confirmBarterOffer,
-  rejectBarterOffer };
+  rejectBarterOffer,
+  generateInvoice,
+  viewTransactions };
