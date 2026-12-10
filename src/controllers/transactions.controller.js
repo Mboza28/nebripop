@@ -5,11 +5,13 @@ const { createBarter,
   buscarTransaccionPorId,
   asignarPuntoEncuentroATransaccion,
   verTransacciones,
-  verDetallesTransaccion } = require('../queries/transactions.queries');
+  verDetallesTransaccion,
+  createInvoice
+} = require('../queries/transactions.queries');
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-//COMPRAS
+
 async function startShopping(req, res, next) {
   try {
 
@@ -18,8 +20,6 @@ async function startShopping(req, res, next) {
   }
 }
 
-
-//TRUEQUES
 async function startSwap(req, res, next) {
   try {
 
@@ -27,9 +27,6 @@ async function startSwap(req, res, next) {
     return next(error);
   }
 }
-
-
-//FALTA QUE EL VENDEDOR PUEDA VER LA OFERTA SOLICITADA
 
 async function createBarterOffer(req, res, next) {
   try {
@@ -77,8 +74,27 @@ async function createBarterOffer(req, res, next) {
   }
 }
 
+async function getInvoice(req, res, next) {
+  try {
 
-/**  EL VENDEDOR TIENE QUE PODER VER EL HISTORIAL DE OFERTAS DE LAS PERSONAS. */
+    const { transaccion_id } = req.params;
+
+    // Se repite demasaido
+    if (!UUID_REGEX.test(transaccion_id)) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "El id es invalido"
+      })
+    }
+
+    const transaccion = Transaccion.findByPk(transaccion_id);
+
+    await createInvoice(transaccion_id, transaccion.precio_final)
+
+  } catch (error) {
+    return next(error);
+  }
+}
 
 async function confirmBarterOffer(req, res, next) {
   try {
@@ -88,7 +104,7 @@ async function confirmBarterOffer(req, res, next) {
 
     //Verificar si el id tiene el formato UUID de nuestra base de datos.
     if (!UUID_REGEX.test(transaccion_id)) {
-      res.status(400).json({
+      return res.status(400).json({
         ok: false,
         mensaje: "El id es invalido"
       })
@@ -118,7 +134,7 @@ async function rejectBarterOffer(req, res, next) {
     const { transaccion_id } = req.params;
 
     if (!UUID_REGEX.test(transaccion_id)) {
-      res.status(400).json({
+      return res.status(400).json({
         ok: false,
         mensaje: "El id es invalido"
       })
@@ -139,7 +155,6 @@ async function rejectBarterOffer(req, res, next) {
   }
 }
 
-// HISTORIAL DE TRANSACCIONES 
 async function viewTransactions(req, res, next) {
   try {
     const usuario_id = req.usuario.usuario_id;
@@ -170,8 +185,6 @@ async function viewTransactions(req, res, next) {
   }
 
 }
-
-//DETALLES DE LA TRANSACCION
 
 async function viewTransactionsDetails(req, res, next) {
   try {
@@ -211,8 +224,6 @@ async function viewTransactionsDetails(req, res, next) {
     return next(error);
   }
 }
-
-//VINCULAR PUNTO DE ENCUENTRO A TRANSACCIÓN
 
 async function linkMeetingPoint(req, res, next) {
   try {
@@ -266,11 +277,5 @@ async function linkMeetingPoint(req, res, next) {
     return next(error);
   }
 }
-
-
-
-
-
-
 
 module.exports = { startShopping, startSwap, createBarterOffer, linkMeetingPoint, viewTransactions, viewTransactionsDetails };
