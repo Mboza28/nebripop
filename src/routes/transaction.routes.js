@@ -6,7 +6,10 @@ const {
   createBarterOffer,
   linkMeetingPoint,
   confirmBarterOffer,
-  rejectBarterOffer
+  rejectBarterOffer,
+  viewTransactionsDetails,
+  generateInvoice,
+  viewTransactions
 } = require('../controllers/transactions.controller');
 
 const { validateUUID } = require('../middlewares/validate.middleware');
@@ -27,10 +30,19 @@ router.put('/:id/meeting-point', verifyToken, linkMeetingPoint);
 router.post('/barter/offer', verifyToken, createBarterOffer)
 
 //Confirmar intercambio
-router.put('/:id/confirmBarterOffer', verifyToken, validateUUID('id'), confirmBarterOffer)
+router.patch('/:id/confirmBarterOffer', verifyToken, validateUUID, confirmBarterOffer)
 
 //Rechazar intercambio
-router.put('/:id/rejectBarterOffer', verifyToken, validateUUID('id'), rejectBarterOffer)
+router.patch('/:id/rejectBarterOffer', verifyToken, validateUUID, rejectBarterOffer)
+
+//Transacciones
+router.get('/viewTransactions', verifyToken, viewTransactions)
+
+//Ver detalles de la transacciones
+router.get('/:id/viewTransactionsDetails', verifyToken, validateUUID, viewTransactionsDetails);
+
+//Generar factura
+router.post('/:id/invoice', verifyToken, validateUUID, generateInvoice)
 
 
 module.exports = router;
