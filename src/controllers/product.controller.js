@@ -1,9 +1,6 @@
-const { 
-    buscarProductosPorUsuario, 
-    crearProducto, 
-    eliminarProducto 
-  } = require('../queries/product.queries');
-const { buscarCategoriaPorId } = require('../queries/category.queries')
+const { buscarProductosPorUsuario, crearProducto, eliminarProducto } = require('../queries/product.queries');
+const { searchCategoriesById } = require('../queries/categories.queries')
+const {paramsAvailableToChange} = require('../middlewares/product.middleware')
 
 async function showProductsProfile(req, res, next) {
   try {
@@ -20,7 +17,6 @@ async function showProductsProfile(req, res, next) {
 
 const createNewProduct = async (req, res, next) => {
   try {
-    // No existen caracteristicas en la base de datos, solo existe descripcion. Faltan verificaciones
     const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body
     const sellerId = req.usuario.usuario_id
 
@@ -31,14 +27,15 @@ const createNewProduct = async (req, res, next) => {
         mensaje: 'La categoría no existe.'
       });
     }
-    
-    // Esto no va a funcionar, tienes que pasarle la info con la clave como se referencia en la bbdd
+
+    //Hay que pasarle las cosas como clave valor
     const newProduct = await crearProducto({
-      titulo: nombreProducto,
-      descripcion: descripcionProducto,
-      precio: precioProducto,
+      nombreProducto,
+      descripcionProducto,
+      precioProducto,
       categoriaId,
       usuario_id: sellerId,
+
     })
 
     return res.status(201).json({ 
@@ -79,8 +76,40 @@ const deleteProduct = async (req, res, next) => {
   }
 } 
 
-module.exports = { 
-  showProductsProfile, 
-  createNewProduct, 
-  deleteProduct 
-};
+const updateProduct = async (req, res, next) => {
+  try {
+    const { productId } = req.params
+
+    const userId = req.usuario.usuario_id
+
+    const producto = await buscarProductoPorId(productId)
+    if(!producto) {
+      return res.status(404).json({ok: false, mensaje: 'El producto no ha podido ser encontrado o no existe.'})
+    }
+
+    if(producto.usuario_id !== userId) {
+      return res.status(403).json({ok: false, mensaje: 'No puedes modificar un producto que no pertenece a tu id.'})
+    }
+
+    const paramsAvailableToUpdate = ['nombreProducto', 'descripcionProducto', 'caracteristicasProducto', 'precioProducto', 'categoriaId']
+
+    const updateData = {}
+    paramsAvailableToChange.forEach(param => {
+      if(req.body[param] !== undefined) {
+        updateData[param] = req.body[param]
+      }
+    })
+
+      if(updateData.lenght === 0){
+        return res.status(400).json({ok: false, mensaje: 'No se han enviado datos correctos para actualizar.'})
+      }
+
+      const updatedProduct = await actualizarProducto(productId, updateData)
+      return res.status(200).json({ok: true, mensaje: 'Producto actualizado correctamente.', product: updatedProduct})
+
+  } catch (error) {
+    next(error)
+  }
+}
+
+module.exports = { showProductsProfile, createNewProduct, deleteProduct, updateProduct };
