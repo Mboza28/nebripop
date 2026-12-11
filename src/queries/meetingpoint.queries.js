@@ -7,7 +7,7 @@ async function buscarPuntosEncuentro(){
 }
 
 
-async function buscarPuntosEncuentroPorId(puntoEncuentroId){
+async function buscarPuntoEncuentroPorId(puntoEncuentroId){
     if(!puntoEncuentroId) return null
     return PuntoEncuentro.findByPk(puntoEncuentroId);
 }
@@ -40,7 +40,7 @@ async function eliminarPuntoEncuentro(puntoEncuentroId) {
 
 module.exports ={
     buscarPuntosEncuentro,
-    buscarPuntosEncuentroPorId,
+    buscarPuntoEncuentroPorId,
     crearPuntoEncuentro,
     actualizarPuntoEncuentro,
     eliminarPuntoEncuentro

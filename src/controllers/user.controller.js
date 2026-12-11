@@ -7,7 +7,8 @@ const {
     buscarTicketsSoporteUsuario, 
     buscarTransaccionUsuario,
     añadirUsuarioBloqueado, 
-    eliminarUsuarioBloqueado
+    eliminarUsuarioBloqueado,
+    modificarDatosUsuario
 } = require('../queries/user.queries');
 
 // Validación rápida de UUID v4 / formato UUID estándar
@@ -231,6 +232,23 @@ async function mostrarTransaccionUsuarioPerfil(req, res, next){
     }
 }
 
+async function modifyUserData(req, res, next){
+    try {
+        const userId = req.usuario.usuario_id;
+
+        if(!userId){
+            return res.status(400).json({
+                ok: false,
+                mensaje: "ID de usuario no es valido."
+            })
+        }
+
+        
+    } catch (error) {
+        return next(error);
+    }
+}
+
 module.exports = { 
     showProfile, 
     showMyProfile, 
@@ -240,5 +258,6 @@ module.exports = {
     removeBlockedUser,
     showBlockedUsers, 
     mostrarTicketsSoporteUsuarioPerfil, 
-    mostrarTransaccionUsuarioPerfil
+    mostrarTransaccionUsuarioPerfil,
+    modifyUserData
 };
