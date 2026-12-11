@@ -7,7 +7,8 @@ const validateNewProduct = (req, res, next) => {
 
 
     if (!nombreProducto || !descripcionProducto || !caracteristicasProducto || !precioProducto || !categoriaId) {
-        return res.status(400).json({ok: false, mensaje: 'Todos los campos son obligatorios.'});
+        return res.status(400).json({ok
+            : false, mensaje: 'Todos los campos son obligatorios.'});
     }
 
     if(!nombreProducto){
