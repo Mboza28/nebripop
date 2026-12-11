@@ -6,6 +6,8 @@ const {
     crearMensaje
 } = require('../queries/chat.queries');
 
+const { crearNotificacion } = require('../queries/notification.queries');
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function showChats(req, res, next){
@@ -196,6 +198,24 @@ async function sendMessage(req, res, next) {
                 ok: false,
                 mensaje: 'No se pudo enviar el mensaje'
             });
+        }
+
+        const destinatarioId = String(conversation.comprador_id) === String(user_id)
+            ? conversation.vendedor_id
+            : conversation.comprador_id;
+
+        try {
+            await crearNotificacion({
+                usuarioId: destinatarioId,
+                tipo: 'mensaje',
+                titulo: 'Nuevo mensaje',
+                contenido: `${req.usuario.nombre_usuario} te ha enviado un mensaje.`,
+                referenciaId: id,
+                url: `/chat/${id}`
+            });
+        } catch (notificacionError) {
+            // Un fallo al notificar no debe impedir que el mensaje se envíe.
+            console.error('No se pudo crear la notificación del mensaje:', notificacionError);
         }
 
         return res.status(201).json({

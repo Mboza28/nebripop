@@ -1,119 +1,261 @@
-
-
 const Producto = require('../models/Producto');
 const Transaccion = require('../models/Transaccion');
-const { createBarter } = require('../queries/transactions.queries');
+const PuntoEncuentro = require('../models/PuntoEncuentro')
+const { createBarter,
+  buscarTransaccionPorId,
+  asignarPuntoEncuentroATransaccion,
+  verTransacciones,
+  verDetallesTransaccion,
+  createInvoice
+} = require('../queries/transactions.queries');
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
-//COMPRAS
 async function startShopping(req, res, next) {
-    try {
+  try {
 
-    } catch (error) {
-        return next(error);
-    }
+  } catch (error) {
+    return next(error);
+  }
 }
 
-
-//TRUEQUES
 async function startSwap(req, res, next) {
-    try {
+  try {
 
-    } catch (error) {
-        return next(error);
-    }
+  } catch (error) {
+    return next(error);
+  }
 }
-
-
-//FALTA QUE EL VENDEDOR PUEDA VER LA OFERTA SOLICITADA
 
 async function createBarterOffer(req, res, next) {
-    try {
+  try {
 
-        //Persona que va a hacer el trueque.
-        const comprador_id = req.usuario.usuario_id;
+    //Persona que va a hacer el trueque.
+    const comprador_id = req.usuario.usuario_id;
 
-        //El producto que le ofrecerá a la persona.
-        const { producto_trueque_id } = req.body;
+    //El producto que le ofrecerá a la persona.
+    const { producto_trueque_id } = req.body;
 
-        //El producto que está en venta.
-        const { producto_id } = req.body;
+    //El producto que está en venta.
+    const { producto_id } = req.body;
 
-        
-        // ¿Llegaron los ids?
-        if (!producto_id || !producto_trueque_id) {
-            return res.status(400).json({
-                ok: false,
-                mensjae: "No se ha podido realizar dicha operación."
-            })
-        }
 
-        //Busca el prodcuto por su ID
-        const producto = await Producto.findByPk(producto_id);
-
-        // ¿el producto existe?
-        if(!producto){
-            return res.status(404).json({
-                ok:false,
-                mensaje: "No se ha encontrado el producto que quieres comprar."
-            })
-        }
-
-        //Una vez que ya identificamos el producto, accedemos al vendedor de dicho producto.
-        const vendedor_id = producto.vendedor_id;
-
-        //Crea un nuevo registro en la base de datos.
-        await createBarter(comprador_id, vendedor_id, producto_id, producto_trueque_id);
-
-        return res.status(200).json({
-            ok: true
-        })
-    } catch (error) {
-        return next(error);
+    // ¿Llegaron los ids?
+    if (!producto_id || !producto_trueque_id) {
+      return res.status(400).json({
+        ok: false,
+        mensjae: "No se ha podido realizar dicha operación."
+      })
     }
+
+    //Busca el prodcuto por su ID
+    const producto = await Producto.findByPk(producto_id);
+
+    // ¿el producto existe?
+    if (!producto) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: "No se ha encontrado el producto que quieres comprar."
+      })
+    }
+
+    //Una vez que ya identificamos el producto, accedemos al vendedor de dicho producto.
+    const vendedor_id = producto.vendedor_id;
+
+    //Crea un nuevo registro en la base de datos.
+    await createBarter(comprador_id, vendedor_id, producto_id, producto_trueque_id);
+
+    return res.status(200).json({
+      ok: true
+    })
+  } catch (error) {
+    return next(error);
+  }
 }
 
+async function generateInvoice(req, res, next) {
+  try {
 
-// EL VENDEDOR TIENE QUE PODER VER EL HISTORIAL DE OFERTAS DE LAS PERSONAS.
-// VENDEDOR AL ACEPTAR LA OFERTA
-async function confirmBarterOffer(req, res, next){
-    try{
+    const { transaccion_id } = req.params;
 
-        //Obtenemos el ID por la url de la oferta.
-        const {transaccion_id} = req.params;
+    const transaccion = Transaccion.findByPk(transaccion_id);
 
-        //Obtengo el registro de la transaccion mediante el ID.
-        const transaccion = Transaccion.findByPk(transaccion_id);
+    await createInvoice(transaccion_id, transaccion.precio_final)
 
-        transaccion.estado = "aceptada";
-
-
-    }catch(error){
-        return next(error);
-    }
+  } catch (error) {
+    return next(error);
+  }
 }
 
-//VENDEDOR RECHAZA LA OFERTA
+async function confirmBarterOffer(req, res, next) {
+  try {
 
-async function rejectBarterOffer(req, res,next){
-    try{
+    //Obtenemos el ID por la url de la oferta.
+    const { transaccion_id } = req.params;
 
-        const {transaccion_id} = req.params;
+    //Obtengo el registro de la transaccion mediante el ID.
+    const transaccion = await Transaccion.findByPk(transaccion_id);
 
-        const transaccion = Transaccion.findByPk(transaccion_id);
-
-        transaccion.estado = "cancelada";
-
-
-    }catch(error){
-        return next(error);
+    //Comprobar si el usuario que está confirmando la petición sea el vendedor del producto
+    if (req.usuario.usuario_id != transaccion.vendedor_id) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "No puedes aceptar este intercambio porque no eres el vendedor."
+      })
     }
+
+    transaccion.estado = "aceptada";
+
+  } catch (error) {
+    return next(error);
+  }
 }
 
+async function rejectBarterOffer(req, res, next) {
+  try {
 
+    const { transaccion_id } = req.params;
+    const transaccion = await Transaccion.findByPk(transaccion_id);
 
+    if (req.usuario.usuario_id != transaccion.vendedor_id) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "No puedes rechazar este intercambio porque no eres el vendedor."
+      })
+    }
 
+    transaccion.estado = "cancelada";
 
+  } catch (error) {
+    return next(error);
+  }
+}
 
+async function viewTransactions(req, res, next) {
+  try {
+    const usuario_id = req.usuario.usuario_id;
 
-module.exports = { startShopping, startSwap, createBarterOffer };
+    if (!usuario_id) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "No se reconoce el usuario."
+      })
+    }
+
+    const transacciones = await verTransacciones(usuario_id);
+
+    if (!transacciones || transacciones.length === 0) {
+      return res.status(200).json({
+        ok: true,
+        mensajes: "No se ha encontrado ninguna transaccion en este perfil.",
+        transacciones: []
+      })
+    }
+
+    return res.status(200).json({
+      ok: true,
+      transacciones
+    })
+  } catch (error) {
+    return next(error);
+  }
+
+}
+
+async function viewTransactionsDetails(req, res, next) {
+  try {
+
+    const { transaccion_id } = req.params;
+
+    if (!transaccion_id) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Hubo un error en el id de la transacción."
+      })
+    }
+
+    const transaccion = await verDetallesTransaccion(transaccion_id);
+
+    if (!transaccion ||
+      (transaccion.comprador_id != req.usuario.usuario_id && transaccion.vendedor_id != req.usuario.usuario_id)) {
+      return res.status(404).json({
+        ok: true,
+        mensaje: "No se ha podido acceder a la transacción."
+      })
+    }
+
+    return res.status(200).json({
+      ok: true,
+      transaccion
+    })
+
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function linkMeetingPoint(req, res, next) {
+  try {
+    const { id } = req.params;
+    const { punto_encuentro_id } = req.body;
+    const usuarioId = req.usuario.usuario_id;
+
+    if (!UUID_REGEX.test(id) || !punto_encuentro_id || !UUID_REGEX.test(punto_encuentro_id)) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El ID de la transacción o del punto de encuentro no es válido.'
+      });
+    }
+
+    const transaccion = await buscarTransaccionPorId(id);
+    if (!transaccion) {
+      return res.status(404).json({ ok: false, mensaje: 'La transacción no existe.' });
+    }
+
+    const esParticipante =
+      transaccion.comprador_id === usuarioId ||
+      transaccion.vendedor_id === usuarioId;
+
+    if (!esParticipante) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: 'No participas en esta transacción.'
+      });
+    }
+
+    if (transaccion.estado === 'completada' || transaccion.estado === 'cancelada') {
+      return res.status(409).json({
+        ok: false,
+        mensaje: 'No se puede modificar el punto de encuentro de una transacción cerrada.'
+      });
+    }
+
+    const puntoEncuentro = await PuntoEncuentro.findByPk(punto_encuentro_id);
+    if (!puntoEncuentro) {
+      return res.status(404).json({ ok: false, mensaje: 'El punto de encuentro no existe.' });
+    }
+
+    const transaccionActualizada = await asignarPuntoEncuentroATransaccion(id, punto_encuentro_id);
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Punto de encuentro vinculado a la transacción.',
+      transaction: transaccionActualizada
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { 
+  startShopping, 
+  startSwap, 
+  createBarterOffer, 
+  linkMeetingPoint, 
+  viewTransactions, 
+  viewTransactionsDetails, 
+  confirmBarterOffer,
+  rejectBarterOffer,
+  generateInvoice,
+  viewTransactions };

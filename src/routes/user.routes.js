@@ -9,14 +9,15 @@ const {
     mostrarTicketsSoporteUsuarioPerfil, 
     mostrarTransaccionUsuarioPerfil , 
     addBlockedUser, 
-    removeBlockedUser
+    removeBlockedUser,
+    modifyUserData
 } = require('../controllers/user.controller');
 
 const router = express.Router();
 
 router.get('/me', verifyToken, showMyProfile);
 
-router.put('/me', verifyToken, /**FALTA MODIFICAR PERFIL*/ );
+router.put('/me', verifyToken, modifyUserData);
 
 router.delete('/me', verifyToken, /** FALTA BORRAR UN USUARIO*/);
 

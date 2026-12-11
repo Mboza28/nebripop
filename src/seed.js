@@ -9,7 +9,8 @@ const {
   Factura,
   Reembolso,
   Valoracion,
-  TicketSoporte
+  TicketSoporte,
+  Notificacion
 } = require('./models/asociaciones');
 
 async function seed() {
@@ -139,7 +140,7 @@ async function seed() {
       const reembolso = await Reembolso.create({
         transaccion_id: transaccion.transaccion_id,
         importe: 45.00,
-        estado: 'solicitado',
+        estado: 'Solicitado',
         motivo: 'El comprador solicitó revisión del producto.'
       }, { transaction: t });
 
@@ -152,9 +153,40 @@ async function seed() {
       }, { transaction: t });
 
       const ticket = await TicketSoporte.create({
+        asunto: 'Problema con el producto',
+        descripcion: 'El producto recibido no coincide con la descripción del anuncio.',
         transaccion_id: transaccion.transaccion_id,
         usuario_id: comprador.usuario_id,
         usuario_administrador_id: admin.usuario_id
+      }, { transaction: t });
+
+      await Notificacion.create({
+        usuario_id: comprador.usuario_id,
+        tipo: 'transaccion',
+        titulo: 'Compra completada',
+        contenido: `Tu compra de "${producto.titulo}" se ha completado correctamente.`,
+        referencia_id: transaccion.transaccion_id,
+        url: `/transacciones/${transaccion.transaccion_id}`,
+        leido: false
+      }, { transaction: t });
+
+      await Notificacion.create({
+        usuario_id: vendedor.usuario_id,
+        tipo: 'valoracion',
+        titulo: 'Nueva valoración recibida',
+        contenido: 'Luis ha valorado tu perfil con 5 estrellas.',
+        referencia_id: valoracion.valoracion_id,
+        url: `/usuarios/${vendedor.usuario_id}/reviews`,
+        leido: false
+      }, { transaction: t });
+
+      await Notificacion.create({
+        usuario_id: vendedor.usuario_id,
+        tipo: 'sistema',
+        titulo: 'Bienvenido a Nebripop',
+        contenido: 'Tu cuenta está verificada. Ya puedes publicar tus productos.',
+        leido: true,
+        leida_en: new Date()
       }, { transaction: t });
 
       return {

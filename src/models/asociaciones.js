@@ -424,6 +424,7 @@ module.exports = {
   Conversacion,
   Mensaje,
   Notificacion,
+  TIPOS_NOTIFICACION: Notificacion.TIPOS_NOTIFICACION,
   Logro,
   UsuarioLogro,
   Bloqueo,

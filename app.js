@@ -29,6 +29,10 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'nebripop-api' });
 });
 
+app.get('/boloChat', (req, res) => {
+  res.sendFile(process.cwd() + '/client/index.html')
+})
+
 // Routers modulares
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);

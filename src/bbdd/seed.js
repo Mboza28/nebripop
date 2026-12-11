@@ -282,6 +282,8 @@ async function runSeed() {
       where: { ticket_soporte_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddd01' },
       defaults: {
         ticket_soporte_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddd01',
+        asunto: 'Problema con la transacción',
+        descripcion: 'La transacción se completó pero el producto presenta defectos.',
         transaccion_id: transId,
         usuario_id: '11111111-1111-4111-8111-111111111103',
         usuario_administrador_id: '11111111-1111-4111-8111-111111111101',
