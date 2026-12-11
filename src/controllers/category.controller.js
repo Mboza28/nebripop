@@ -18,7 +18,7 @@ async function showMainCategories(req, res, next) {
 
         return res.status(200).json({
             ok: true, 
-            mensaje: 'Categorias obtenidas'(categories),
+            mensaje: 'Categorias obtenidas',
             categories
         });
     } catch (error) {
@@ -48,7 +48,7 @@ async function showSubcategories (req, res, next) {
         
         return res.status(200).json({
             ok: true,
-            mensaje: 'Subcategorias obtenidas'(subcategories),
+            mensaje: 'Subcategorias obtenidas',
             subcategories
         });
     } catch (error) {
