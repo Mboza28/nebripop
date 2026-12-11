@@ -21,7 +21,7 @@ async function showProductsProfile(req, res, next) {
 const createNewProduct = async (req, res, next) => {
   try {
     // No existen caracteristicas en la base de datos, solo existe descripcion. Faltan verificaciones
-    const { nombreProducto, descripcionProducto, caracteristicasProducto, precioProducto, categoriaId } = req.body
+    const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body
     const sellerId = req.usuario.usuario_id
 
     const category = await buscarCategoriaPorId(categoriaId)
