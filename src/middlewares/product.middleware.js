@@ -1,3 +1,4 @@
+const { ValidationError } = require("sequelize");
 const {UUID_REGEX} = require('../controllers/user.controller')
 
 
@@ -16,14 +17,19 @@ const validateNewProduct = (req, res, next) => {
 
     if(nombreProducto){
         if(typeof nombreProducto !== 'string' || nombreProducto.trim() < 255){
-            return res.status(400).json(ok = false, mensaje = 'El titulo es obligatorio')
+            return res.status(400).json({
+                ok: false, 
+                mensaje: 'El titulo es obligatorio'
+            });
         }
-        
     }
 
     if(descripcionProducto){
         if(typeof descripcionProducto !== 'string' || descripcionProducto.trim() < 255){
-            return res.status(400).json(ok = false, mensaje = 'La descripcion es obligatoria')
+            return res.status(400).json({
+                ok: false, 
+                mensaje: 'La descripcion es obligatoria'
+            });
         }
     }
     
@@ -35,7 +41,10 @@ const validateNewProduct = (req, res, next) => {
     }
 
     if(!categoriaId){
-        return res.status(400).json({ok: false, mensaje: 'Debe existir una categoria principal obligatoria'})
+        return res.status(400).json({
+            ok: false, 
+            mensaje: 'Debe existir una categoria principal obligatoria'
+        });
     }
 
     req.body = {
@@ -45,26 +54,32 @@ const validateNewProduct = (req, res, next) => {
         categoriaId
     }
 
-next();
+next(error);
 }
 
-const validateUpdateProduct = (req, res, next) => {
-    const {nombreProducto, descripcionProducto, precioProducto, categoriaId} = req.body || {}
-    const newInformation = {}
+async function validateUpdateProduct(req, res, next){
+    const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {};
+    const newInformation = {};
 
         if(!nombreProducto){
             if(typeof nombreProducto !== 'string' || nombreProducto.trim() < 255){
-            return res.status(400).json(ok = false, mensaje = 'El nombre del producto es obligatorio')
+            return res.status(400).json({
+                ok: false, 
+                mensaje: 'El nombre del producto es obligatorio'
+            });
         } else {
-            newInformation.nombreProducto
+            newInformation.nombreProducto = nombreProducto;
         }   
         }
 
         if(!descripcionProducto){
             if(typeof descripcionProducto !== 'string' || descripcionProducto.trim() < 255){
-            return res.status(400).json(ok = false, mensaje = 'La descripcion del producto es obligatoria')
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'La descripcion del producto es obligatoria'
+            });
         } else {
-            newInformation.descripcionProducto
+            newInformation.descripcionProducto = descripcionProducto;
         }   
         }
 

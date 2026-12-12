@@ -35,7 +35,7 @@ function signAndAttachToken(res, user) {
 
   res.cookie(nombre_cookie, token, cookieOptionsJWT());
   return token;
-}
+};
 
 async function register(req, res, next) {
   try {

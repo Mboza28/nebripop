@@ -67,8 +67,8 @@ async function verDetallesTransaccion(transaccion_id, usuario_id) {
     },
     attributes: ['fecha', 'estado', 'transaccion_id', 'tipo', 'precio_final', 'comprador_id', 'vendedor_id'],
     include: [
-      { model: Usuario, as: "comprador", attributes: ['nombre'] },
-      { model: Usuario, as: "vendedor", attributes: ['nombre'] },
+      { model: Usuario, as: "comprador", attributes: ['nombre_usuario'] },
+      { model: Usuario, as: "vendedor", attributes: ['nombre_usuario'] },
       { model: Producto, as: "producto", attributes: ['titulo'] },
       { model: Producto, as: "productoTrueque", attributes: ['titulo'] }
     ]
