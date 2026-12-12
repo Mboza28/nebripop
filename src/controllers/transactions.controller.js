@@ -12,7 +12,7 @@ const { createBarter,
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
-async function startShopping(req, res, next) {
+async function startPurchase(req, res, next) {
   try {
 
   } catch (error) {
@@ -20,7 +20,7 @@ async function startShopping(req, res, next) {
   }
 }
 
-async function startSwap(req, res, next) {
+async function startBarterOffer(req, res, next) {
   try {
 
   } catch (error) {
@@ -308,8 +308,8 @@ async function linkMeetingPoint(req, res, next) {
 }
 
 module.exports = {
-  startShopping,
-  startSwap,
+  startPurchase,
+  startBarterOffer,
   createBarterOffer,
   linkMeetingPoint,
   viewTransactions,
