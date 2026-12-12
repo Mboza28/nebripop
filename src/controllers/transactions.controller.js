@@ -81,11 +81,18 @@ async function generateInvoice(req, res, next) {
 
     const transaccion = await Transaccion.findByPk(id);
 
-    await createInvoice(id, transaccion.precio_final)
+    if (!transaccion) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: "La transacción no existe."
+      })
+    }
 
-    res.status(200).json({
+    const factura = await createInvoice(id, transaccion.precio_final);
+
+    return res.status(201).json({
       ok: true,
-      
+      factura
     })
 
   } catch (error) {
@@ -103,9 +110,9 @@ async function confirmBarterOffer(req, res, next) {
     const transaccion = await Transaccion.findByPk(id);
 
     if (!transaccion) {
-      res.status(400).json({
+      return res.status(404).json({
         ok: false,
-        mensaje: "No se ha encontrado el ID de la transaccion."
+        mensaje: "No se ha encontrado la transaccion."
       })
     }
 
@@ -114,6 +121,14 @@ async function confirmBarterOffer(req, res, next) {
       return res.status(403).json({
         ok: false,
         mensaje: "No puedes aceptar este intercambio porque no eres el vendedor."
+      })
+    }
+
+    //Solo se puede responder a ofertas que siguen pendientes
+    if (transaccion.estado !== "pendiente") {
+      return res.status(409).json({
+        ok: false,
+        mensaje: "Esta oferta ya fue respondida."
       })
     }
 
@@ -137,11 +152,10 @@ async function rejectBarterOffer(req, res, next) {
     const { id } = req.params;
     const transaccion = await Transaccion.findByPk(id);
 
-
     if (!transaccion) {
-      res.status(400).json({
+      return res.status(404).json({
         ok: false,
-        mensaje: "No se ha encontrado el ID de la transaccion."
+        mensaje: "No se ha encontrado la transaccion."
       })
     }
 
@@ -149,6 +163,14 @@ async function rejectBarterOffer(req, res, next) {
       return res.status(403).json({
         ok: false,
         mensaje: "No puedes rechazar este intercambio porque no eres el vendedor."
+      })
+    }
+
+    //Solo se puede responder a ofertas que siguen pendientes
+    if (transaccion.estado !== "pendiente") {
+      return res.status(409).json({
+        ok: false,
+        mensaje: "Esta oferta ya fue respondida."
       })
     }
 
@@ -201,19 +223,14 @@ async function viewTransactionsDetails(req, res, next) {
   try {
 
     const { id } = req.params;
-    const { usuario_id } = req.body;
+
+    //El usuario sale del token (verifyToken), no del body
+    const usuario_id = req.usuario.usuario_id;
 
     if (!id) {
       return res.status(400).json({
         ok: false,
         mensaje: "Hubo un error en el id de la transacción."
-      })
-    }
-
-    if(!usuario_id) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: "Hubo un error en el id del usuario."
       })
     }
 
