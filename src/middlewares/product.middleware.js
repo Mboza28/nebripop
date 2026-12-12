@@ -1,8 +1,6 @@
-<<<<<<< HEAD
 const { ValidationError } = require("sequelize");
-=======
 const {UUID_REGEX} = require('../controllers/user.controller')
->>>>>>> 9f96ddda675d3e4ac3cf24a68e710b1b2ecb05c0
+
 
 const validateNewProduct = (req, res, next) => {
   const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {};

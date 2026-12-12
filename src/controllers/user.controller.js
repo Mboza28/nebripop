@@ -4,8 +4,6 @@ const {
     buscarValoracionesUsuario, 
     buscarLogrosUsuario, 
     buscarUsuariosBloqueados, 
-    buscarTicketsSoporteUsuario, 
-    buscarTransaccionUsuario,
     añadirUsuarioBloqueado, 
     eliminarUsuarioBloqueado,
     modificarDatosUsuario
@@ -208,37 +206,6 @@ async function removeBlockedUser(req, res, next){
     }
 }
 
-// Esta no debe ir aqui, debe ir en support.controller y hacer muchas mas verificaciones 
-// de la request, te va a venir la info por un GET de la URL, accede con req.body y la limpias
-// Y POR FAVOR; TODAS LAS FUNCIONES DE LOS CONTROLADORES   !!!! EN INGLES !!!!
-// Solo dejamos en español las consultas de las queries a la base de datos y el modelado de las
-// entidades, el resto tanto rutas como controladores como middlewares en ingles
-async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
-    try{
-        const tickets = await buscarTicketsSoporteUsuario(req.usuario.usuario_id);
-        return res.status(200).json({
-            ok: true, 
-            tickets
-        });
-    }catch (error){
-        return next(error);
-    }
-}
-
-// Con este controller mas de lo mismo, todo en ingles por favor y esta no está tampoco en este controlador
-// Aqui estamos en el controlador del usuario, esta funcion corresponde a las rutas de transacciones !!
-async function mostrarTransaccionUsuarioPerfil(req, res, next){
-    try{
-        const transacciones = await buscarTransaccionUsuario(req.usuario.usuario_id);
-        return res.status(200).json({
-            ok:true, 
-            transacciones
-        });
-    }catch (error){
-        return next(error);
-    }
-}
-
 async function modifyUserData(req, res, next){
     try {
         const userId = req.usuario.usuario_id;
@@ -263,8 +230,6 @@ module.exports = {
     showAchievements, 
     addBlockedUser, 
     removeBlockedUser,
-    showBlockedUsers, 
-    mostrarTicketsSoporteUsuarioPerfil, 
-    mostrarTransaccionUsuarioPerfil,
+    showBlockedUsers,
     modifyUserData
 };
