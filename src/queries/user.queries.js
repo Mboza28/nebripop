@@ -155,7 +155,7 @@ async function eliminarUsuarioBloqueado(usuarioId, usuarioBloqueadoId){
 }
 
 async function modificarDatosUsuario(datosUsuario){
-
+  
 }
 
 module.exports = {
