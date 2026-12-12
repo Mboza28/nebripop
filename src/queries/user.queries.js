@@ -237,6 +237,10 @@ async function buscarTransaccionUsuario(usuarioId){
   })
 }
 
+async function modificarDatosUsuario(datosUsuario){
+
+}
+
 module.exports = {
   buscarUsuarioPorEmail,
   buscarUsuarioPorNombreUsuario,
@@ -250,5 +254,6 @@ module.exports = {
   añadirUsuarioBloqueado,
   eliminarUsuarioBloqueado,
   buscarTicketsSoporteUsuario,
-  buscarTransaccionUsuario  
+  buscarTransaccionUsuario,
+  modificarDatosUsuario
 };

@@ -7,7 +7,8 @@ const {
     buscarTicketsSoporteUsuario, 
     buscarTransaccionUsuario,
     añadirUsuarioBloqueado, 
-    eliminarUsuarioBloqueado
+    eliminarUsuarioBloqueado,
+    modificarDatosUsuario
 } = require('../queries/user.queries');
 
 // Validación rápida de UUID v4 / formato UUID estándar
@@ -146,7 +147,7 @@ async function addBlockedUser(req, res, next){
             return res.status(404).json({
                 ok: false,
                 mensaje: 'El usuario no existe'
-            })
+            });
         }
 
         const { bloqueo: block, creado: created } = await añadirUsuarioBloqueado({
@@ -175,20 +176,32 @@ async function removeBlockedUser(req, res, next){
         const userBlockedId = req.params.id;
 
         if(!userId || !userBlockedId){
-            return res.status(400).json({ok: false, mensaje: "Falta algún ID necesario."});
+            return res.status(400).json({
+                ok: false, 
+                mensaje: "Falta algún ID necesario."
+            });
         }
 
         if(!UUID_REGEX.test(userBlockedId)){
-            return res.status(400).json({ok: false, mensaje: "El ID de usuario bloqueado no es válido."});
+            return res.status(400).json({
+                ok: false, 
+                mensaje: "El ID de usuario bloqueado no es válido."
+            });
         }
 
         const removed = await eliminarUsuarioBloqueado(userId, userBlockedId);
 
         if(removed === 0){
-            return res.status(404).json({ ok: false, mensaje: "Ese usuario no está bloqueado."})
+            return res.status(404).json({ 
+                ok: false, 
+                mensaje: "Ese usuario no está bloqueado."
+            });
         }
 
-        return res.status(200).json({ ok: true, mensaje: 'Usuario desbloqueado correctamente.'})
+        return res.status(200).json({ 
+            ok: true, 
+            mensaje: 'Usuario desbloqueado correctamente.'
+        });
 
     } catch (error) {
         return next(error);
@@ -199,11 +212,11 @@ async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
     try{
         const tickets = await buscarTicketsSoporteUsuario(req.usuario.usuario_id);
         return res.status(200).json({
-            ok:true, 
+            ok: true, 
             tickets
         });
     }catch (error){
-        return next(error)
+        return next(error);
     }
 }
 
@@ -215,7 +228,24 @@ async function mostrarTransaccionUsuarioPerfil(req, res, next){
             transacciones
         });
     }catch (error){
-        return next(error)
+        return next(error);
+    }
+}
+
+async function modifyUserData(req, res, next){
+    try {
+        const userId = req.usuario.usuario_id;
+
+        if(!userId){
+            return res.status(400).json({
+                ok: false,
+                mensaje: "ID de usuario no es valido."
+            })
+        }
+
+        
+    } catch (error) {
+        return next(error);
     }
 }
 
@@ -228,5 +258,6 @@ module.exports = {
     removeBlockedUser,
     showBlockedUsers, 
     mostrarTicketsSoporteUsuarioPerfil, 
-    mostrarTransaccionUsuarioPerfil
+    mostrarTransaccionUsuarioPerfil,
+    modifyUserData
 };

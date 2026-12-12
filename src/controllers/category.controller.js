@@ -1,7 +1,7 @@
 const {
     buscarCategoriasPadre,
     buscarSubcategorias
-} = require('../queries/category.queries');
+} = require('../queries/category.querys');
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -18,7 +18,7 @@ async function showMainCategories(req, res, next) {
 
         return res.status(200).json({
             ok: true, 
-            mensaje: 'Categorias obtenidas'(categories),
+            mensaje: 'Categorias obtenidas',
             categories
         });
     } catch (error) {
@@ -47,12 +47,12 @@ async function showSubcategories (req, res, next) {
         }
         
         return res.status(200).json({
-            ok: true, 
-            mensaje: 'Subcategorias obtenidas'(subcategories),
+            ok: true,
+            mensaje: 'Subcategorias obtenidas',
             subcategories
-        })
+        });
     } catch (error) {
-        return next(error)
+        return next(error);
     }
 }
 
