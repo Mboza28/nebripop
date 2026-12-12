@@ -1,5 +1,5 @@
 const { buscarProductosPorUsuario, crearProducto, eliminarProducto } = require('../queries/product.queries');
-const { searchCategoriesById } = require('../queries/categories.queries')
+const { searchCategoriesById } = require('../queries/category.queries')
 const {paramsAvailableToChange} = require('../middlewares/product.middleware')
 
 async function showProductsProfile(req, res, next) {

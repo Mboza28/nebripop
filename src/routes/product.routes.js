@@ -15,6 +15,6 @@ router.post('/create', authRol, verifyToken, validateNewProduct, createNewProduc
 
 router.delete('/:productId', verifyToken, deleteProduct);
 
-router.update('/:productId', verifyToken, validateUpdateProduct, updateProduct)
+router.post('/:productId', verifyToken, validateUpdateProduct, updateProduct);
 
 module.exports = router;
