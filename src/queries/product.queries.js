@@ -1,4 +1,4 @@
-const { Op, fn, col } = require('sequelize');
+const { Op } = require('sequelize');
 const { 
   Producto, 
   ImagenProducto 
@@ -24,7 +24,7 @@ async function buscarProductosPorUsuario(usuarioId){
   });
 }
 
-const crearProducto = async () => {
+const crearProducto = async (productoData) => {
   return await Producto.create(productoData)
 }
 
@@ -39,15 +39,57 @@ const eliminarProducto = async (productoId) => {
 }
 
 const actualizarProducto = async (productoId, productoData) => {
-  return await Producto.update(productoData, {
+   await Producto.update(productoData, {
     where: { producto_id: productoId }
   })
 
   return await Producto.findByPk(productoId)
 }
 
+const buscarProductosParaFiltrar = async (filtros) => {
+  const{
+    textoQueBuscaUsuario, 
+    categoriaId, 
+    maximoPrecio,  
+    aceptaTransaccion
+  } = filtros
 
+  const where = {
+  estado_publicacion: 'activo'
+  };
 
+    if (textoQueBuscaUsuario) {
+      where[Op.or] = [
+        { titulo: { [Op.like]: `%${textoQueBuscaUsuario}%` } },
+        { descripcion: { [Op.like]: `%${textoQueBuscaUsuario}%` } }
+      ];
+    }
 
+    if (categoriaId) {
+      where.categoria_id = categoriaId;
+    }
 
-module.exports = { buscarProductosPorUsuario, crearProducto, buscarProductoPorId, eliminarProducto, actualizarProducto }
+    if (maximoPrecio !== undefined) {
+      where.precio = { [Op.lte]: maximoPrecio };
+    }
+
+    if (aceptaTransaccion !== undefined) {
+      where.acepta_trueque = aceptaTransaccion;
+    }
+
+  return await Producto.findAll({
+    where,
+    include: [
+      {
+        model: ImagenProducto,
+        as: 'imagenes',
+        attributes: ['url', 'orden'],
+        separate: true,
+        order: [['orden', 'ASC']]
+      }
+    ],
+    order: [['fecha_publi', 'DESC']]
+  });
+};
+
+module.exports = { buscarProductosPorUsuario, crearProducto, buscarProductoPorId, eliminarProducto, actualizarProducto, buscarProductosParaFiltrar }

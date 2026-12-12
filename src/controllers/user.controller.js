@@ -250,6 +250,7 @@ async function modifyUserData(req, res, next){
 }
 
 module.exports = { 
+    UUID_REGEX,
     showProfile, 
     showMyProfile, 
     showReviewsUser, 

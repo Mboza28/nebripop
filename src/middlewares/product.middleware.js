@@ -1,33 +1,35 @@
 const {UUID_REGEX} = require('../controllers/user.controller')
 
+
 const validateNewProduct = (req, res, next) => {
   const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {};
 
    if(!nombreProducto || !descripcionProducto || !precioProducto || !categoriaId){
-        return res.status(400).json({ok: false, mensaje: 'Los cambios son obligatorios'})
+        return res.status(400).json({ok: false, mensaje: 'Los campos son obligatorios'})
     }
 
 // Aqui faltan muuchas verificaciones como que sean strings, que no exceda el tamaño de los campos de la base de datos, que el precio no pueda
 // ser menos que 0. Y caracteristicas no existe en la BBDD.
-    if (!nombreProducto || !descripcionProducto || !caracteristicasProducto || !precioProducto || !categoriaId) {
+    if (!nombreProducto || !descripcionProducto || !precioProducto || !categoriaId) {
         return res.status(400).json({ok: false, mensaje: 'Todos los campos son obligatorios.'});
     }
 
-    if(!nombreProducto){
+    if(nombreProducto){
         if(typeof nombreProducto !== 'string' || nombreProducto.trim() < 255){
             return res.status(400).json(ok = false, mensaje = 'El titulo es obligatorio')
         }
         
     }
 
-    if(!descripcionProducto){
+    if(descripcionProducto){
         if(typeof descripcionProducto !== 'string' || descripcionProducto.trim() < 255){
             return res.status(400).json(ok = false, mensaje = 'La descripcion es obligatoria')
         }
     }
     
-    if(!precioProducto){
-        if(isNaN(numeroPrecio) || numeroPrecio < 0) {
+    if(precioProducto){
+        const numeroPrecio = Number(numeroPrecio)
+        if(isNaN(numeroPrecio) || numeroPrecio <= 0) {
         return res.status(400).json({ok: false, mensaje: 'El precio no debe ser negativo .'});
     }
     }
@@ -43,7 +45,7 @@ const validateNewProduct = (req, res, next) => {
         categoriaId
     }
 
-next(error);
+next();
 }
 
 const validateUpdateProduct = (req, res, next) => {
@@ -67,6 +69,7 @@ const validateUpdateProduct = (req, res, next) => {
         }
 
            if(!precioProducto){
+            const numeroPrecio = Number(numeroPrecio)
             if(isNaN(numeroPrecio < 0 )){
             return res.status(400).json(ok = false, mensaje = 'El precio del producto es obligatorio')
         } else {
@@ -78,16 +81,20 @@ const validateUpdateProduct = (req, res, next) => {
             return res.status(400).json(ok = false, mensaje = 'La categoria del producto es obligatoria')
         } else {
             newInformation.categoriaId
-        }   
-    }
-
-    req.body = {
+        } 
         
-    }
-    next(error)
+        if(newInformation.lenght === 0) {
+            return res.status(400).json({ok:false, mensaje: 'Debes enviar al menos un dato para actualizar'})
+        }
+
+        req.body = newInformation
+        next(error)
+}
+
+    
 
 
-    const validateSearchByFilterProducts = (req, res, next) => {
+const validateSearchByFilterProducts = (req, res, next) => {
         const {textoQueBuscaUsuario, categoriaId, maximoPrecio, radio, latitud, longitud, aceptaTransaccion} = req.query
         const filtros = {}
 
@@ -136,12 +143,12 @@ const validateUpdateProduct = (req, res, next) => {
             if(!radio || isNan(numeroRadio) || numeroRadio <= 0 || numeroRadio > 99999){
                 return res.status(400).json({ok:false, mensaje: 'El redio debe ser mayor o igual a 0'})
             }
-        }
+        } 
     }
 
     req.filtros = filtros
-    next()
-
+    next(error)
 }
 
+    
 module.exports = { validateNewProduct, validateUpdateProduct, validateSearchByFilterProducts};
