@@ -217,6 +217,49 @@ async function modifyUserData(req, res, next){
             })
         }
 
+        const { email, userName , bio } = req.body || {};
+
+        if (!email || !userName) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: "Datos de usuario a modificar necesarios."
+            });
+        }
+
+        if(typeof(email) !== 'string' || email.length > 150){
+            return res.status(400).json({
+                ok: false,
+                mensaje: "El email tiene un formato invalido"
+            });
+        }
+
+        if(typeof(userName) !== 'string' || userName.length > 50){
+            return res.status(400).json({
+                ok: false,
+                mensaje: "El nombre de usuario tiene un formato invalido"
+            });
+        }
+
+        if(typeof(bio) !== 'string' ||bio.trim().length > 255){
+            return res.status(400).json({
+                ok: false,
+                mensaje: "Longitud de la biografía excedida."
+            });
+        }
+
+        let normalizedBio = bio.trim();
+
+        if(normalizedBio === ""){
+            normalizedBio = null;
+        }
+
+        const nomalizedEmail = email.trim().toLowerCase();
+        const nomalizedUserName = userName.trim(); 
+
+
+
+
+
         
     } catch (error) {
         return next(error);
