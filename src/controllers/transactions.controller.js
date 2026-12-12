@@ -45,7 +45,7 @@ async function createBarterOffer(req, res, next) {
     if (!producto_id || !producto_trueque_id) {
       return res.status(400).json({
         ok: false,
-        mensjae: "No se ha podido realizar dicha operación."
+        mensaje: "No se ha podido realizar dicha operación."
       })
     }
 
@@ -77,11 +77,16 @@ async function createBarterOffer(req, res, next) {
 async function generateInvoice(req, res, next) {
   try {
 
-    const { transaccion_id } = req.params;
+    const { id } = req.params;
 
-    const transaccion = Transaccion.findByPk(transaccion_id);
+    const transaccion = await Transaccion.findByPk(id);
 
-    await createInvoice(transaccion_id, transaccion.precio_final)
+    await createInvoice(id, transaccion.precio_final)
+
+    res.status(200).json({
+      ok: true,
+      
+    })
 
   } catch (error) {
     return next(error);
@@ -92,20 +97,34 @@ async function confirmBarterOffer(req, res, next) {
   try {
 
     //Obtenemos el ID por la url de la oferta.
-    const { transaccion_id } = req.params;
+    const { id } = req.params;
 
     //Obtengo el registro de la transaccion mediante el ID.
-    const transaccion = await Transaccion.findByPk(transaccion_id);
+    const transaccion = await Transaccion.findByPk(id);
+
+    if (!transaccion) {
+      res.status(400).json({
+        ok: false,
+        mensaje: "No se ha encontrado el ID de la transaccion."
+      })
+    }
 
     //Comprobar si el usuario que está confirmando la petición sea el vendedor del producto
     if (req.usuario.usuario_id != transaccion.vendedor_id) {
-      return res.status(400).json({
+      return res.status(403).json({
         ok: false,
         mensaje: "No puedes aceptar este intercambio porque no eres el vendedor."
       })
     }
 
     transaccion.estado = "aceptada";
+
+    await transaccion.save();
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: "Se ha confirmado el intercambio de manera exitosa."
+    })
 
   } catch (error) {
     return next(error);
@@ -115,17 +134,32 @@ async function confirmBarterOffer(req, res, next) {
 async function rejectBarterOffer(req, res, next) {
   try {
 
-    const { transaccion_id } = req.params;
-    const transaccion = await Transaccion.findByPk(transaccion_id);
+    const { id } = req.params;
+    const transaccion = await Transaccion.findByPk(id);
+
+
+    if (!transaccion) {
+      res.status(400).json({
+        ok: false,
+        mensaje: "No se ha encontrado el ID de la transaccion."
+      })
+    }
 
     if (req.usuario.usuario_id != transaccion.vendedor_id) {
-      return res.status(400).json({
+      return res.status(403).json({
         ok: false,
         mensaje: "No puedes rechazar este intercambio porque no eres el vendedor."
       })
     }
 
     transaccion.estado = "cancelada";
+
+    await transaccion.save();
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: "Se ha rechazado el intercambio de manera exitosa."
+    })
 
   } catch (error) {
     return next(error);
@@ -148,7 +182,7 @@ async function viewTransactions(req, res, next) {
     if (!transacciones || transacciones.length === 0) {
       return res.status(200).json({
         ok: true,
-        mensajes: "No se ha encontrado ninguna transaccion en este perfil.",
+        mensaje: "No se ha encontrado ninguna transaccion en este perfil.",
         transacciones: []
       })
     }
@@ -166,21 +200,29 @@ async function viewTransactions(req, res, next) {
 async function viewTransactionsDetails(req, res, next) {
   try {
 
-    const { transaccion_id } = req.params;
+    const { id } = req.params;
+    const { usuario_id } = req.body;
 
-    if (!transaccion_id) {
+    if (!id) {
       return res.status(400).json({
         ok: false,
         mensaje: "Hubo un error en el id de la transacción."
       })
     }
 
-    const transaccion = await verDetallesTransaccion(transaccion_id);
+    if(!usuario_id) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Hubo un error en el id del usuario."
+      })
+    }
+
+    const transaccion = await verDetallesTransaccion(id, usuario_id);
 
     if (!transaccion ||
       (transaccion.comprador_id != req.usuario.usuario_id && transaccion.vendedor_id != req.usuario.usuario_id)) {
       return res.status(404).json({
-        ok: true,
+        ok: false,
         mensaje: "No se ha podido acceder a la transacción."
       })
     }
@@ -248,14 +290,15 @@ async function linkMeetingPoint(req, res, next) {
   }
 }
 
-module.exports = { 
-  startShopping, 
-  startSwap, 
-  createBarterOffer, 
-  linkMeetingPoint, 
-  viewTransactions, 
-  viewTransactionsDetails, 
+module.exports = {
+  startShopping,
+  startSwap,
+  createBarterOffer,
+  linkMeetingPoint,
+  viewTransactions,
+  viewTransactionsDetails,
   confirmBarterOffer,
   rejectBarterOffer,
   generateInvoice,
-  viewTransactions };
+  viewTransactions
+};
