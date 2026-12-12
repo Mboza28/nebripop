@@ -46,4 +46,8 @@ const actualizarProducto = async (productoId, productoData) => {
   return await Producto.findByPk(productoId)
 }
 
+
+
+
+
 module.exports = { buscarProductosPorUsuario, crearProducto, buscarProductoPorId, eliminarProducto, actualizarProducto }

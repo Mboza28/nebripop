@@ -17,7 +17,7 @@ async function showProductsProfile(req, res, next) {
 
 const createNewProduct = async (req, res, next) => {
   try {
-    const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body
+    const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {}
     const sellerId = req.usuario.usuario_id
 
     const category = await buscarCategoriaPorId(categoriaId)
@@ -94,7 +94,7 @@ const updateProduct = async (req, res, next) => {
     const paramsAvailableToUpdate = ['nombreProducto', 'descripcionProducto', 'caracteristicasProducto', 'precioProducto', 'categoriaId']
 
     const updateData = {}
-    paramsAvailableToChange.forEach(param => {
+    paramsAvailableToUpdate.forEach(param => {
       if(req.body[param] !== undefined) {
         updateData[param] = req.body[param]
       }

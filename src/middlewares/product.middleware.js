@@ -1,3 +1,5 @@
+const {UUID_REGEX} = require('../controllers/user.controller')
+
 const validateNewProduct = (req, res, next) => {
   const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {};
 
@@ -79,8 +81,67 @@ const validateUpdateProduct = (req, res, next) => {
         }   
     }
 
-    req.body = newInformation
+    req.body = {
+        
+    }
     next(error)
 
 
-module.exports = { validateNewProduct, validateUpdateProduct};
+    const validateSearchByFilterProducts = (req, res, next) => {
+        const {textoQueBuscaUsuario, categoriaId, maximoPrecio, radio, latitud, longitud, aceptaTransaccion} = req.query
+        const filtros = {}
+
+        if(!textoQueBuscaUsuario){
+        if(typeof textoQueBuscaUsuario !== 'string' || textoQueBuscaUsuario.lenght > 255){
+            return res.status(400).json({ok: false, mensaje: 'El texto debe ser valido o no superar los 255 caracteres'})
+        } else {
+            filtros.textoQueBuscaUsuario = textoQueBuscaUsuario.trim()
+        }
+    }
+
+    if(!UUID_REGEX.test(categoriaId)){
+        return res.status(400).json({ok:false, mensaje: 'Formato no valido'})
+    } else {
+        filtros.categoriaId = categoriaId
+    }
+
+    if(!maximoPrecio){
+        const precio = Number(maximoPrecio)
+        if(isNaN(precio) || precio < 0){
+            return res.status(400).json({ok: false, mensaje: 'El precio debe ser mayor o igual a 0'})
+        } else {
+            filtros.precio = maximoPrecio
+        }
+    }
+
+    if(!aceptaTransaccion == 'true' && !aceptaTransaccion == 'false'){
+        return res.status(400).json({ok:false, mensaje: 'La transaccion se debe aceptar o cancelar'})
+    } else {
+        filtros.aceptaTransaccion = aceptaTransaccion === 'true'
+    }
+
+    if(latitud || longitud || radio) {
+        const numeroLatitud = Number(latitud)
+        const numeroLongitud = Number(longitud)
+
+        if(!latitud || !longitud || isNan(numeroLatitud) || isNaN(numeroLongitud) || numeroLatitud < -90 || numeroLatitud > 90 || numeroLongitud < -180 || numeroLongitud > 180){
+            return res.status(400).json({ok:false, mensaje: 'Introduce unos rangos validos de psocion'})
+        }
+
+        filtros.latitud = numeroLatitud
+        filtros.longitud = numeroLongitud
+
+        if(radio){
+            const numeroRadio = Number(radio)
+            if(!radio || isNan(numeroRadio) || numeroRadio <= 0 || numeroRadio > 99999){
+                return res.status(400).json({ok:false, mensaje: 'El redio debe ser mayor o igual a 0'})
+            }
+        }
+    }
+
+    req.filtros = filtros
+    next()
+
+}
+
+module.exports = { validateNewProduct, validateUpdateProduct, validateSearchByFilterProducts};
