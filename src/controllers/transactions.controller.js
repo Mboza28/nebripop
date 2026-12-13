@@ -33,11 +33,11 @@ async function startPurchase(req, res, next) {
       })
     }
 
-    const compraEnEspera = await createPurchase(comprador_id, vendedor_id, producto);
+    const compra = await createPurchase(comprador_id, vendedor_id, producto);
 
     return res.status(200).json({
       ok: true,
-      compraEnEspera
+      compra
     })
 
   } catch (error) {
@@ -49,9 +49,13 @@ async function startPurchase(req, res, next) {
 //SIMULACIÓN DE PAGO
 async function confirmPurcahse(req, res, next) {
   try {
-    const { producto_id } = req.body;
+    const { transaccion_id } = req.body;
 
-    const producto = await Producto.findByPk(producto_id);
+    const transaccion = await Transaccion.findByPk(transaccion_id);
+
+    if (!transaccion) { return res.status(400).json({ ok: false, mensaje: "No se ha podido encontrar la trasnaccion." }) };
+
+    const producto = await Producto.findByPk(transaccion.producto_id);
 
     if (!producto) {
       return res.status(404).json({
@@ -68,12 +72,20 @@ async function confirmPurcahse(req, res, next) {
 
     const [vendido] = await Producto.update(
       { estado_publi: "vendido" },
-      { where: { id: producto_id, estado_publi: "activo" } }
+      { where: { producto_id: producto.producto_id, estado_publi: "activo" } }
     )
 
     if (vendido === 0) { return res.status(404).json({ ok: false, mensaje: "El producto ya no está disponible." }) }
 
-    return res.status(200).json({ ok: true, mensaje: "El pedido se ha vendido correctamente." });
+    const [cerrada] = await Transaccion.update(
+      { estado: "completada" },
+      { where: { transaccion_id: transaccion_id, estado: "pendiente" } }
+    )
+
+    if (cerrada === 0) { return res.status(404).json({ ok: false, mensaje: "No se ha podido cerrar la transacción." }) };
+
+    res.status(200).json({ ok: true, mensaje: "La transacción se ha realizado con éxito.", transaccion });
+
 
   } catch (error) {
     return next(error)
@@ -81,11 +93,10 @@ async function confirmPurcahse(req, res, next) {
 }
 
 
-async function rejectPurchase(req, res, next){
-  
-  try{
+async function rejectPurchase(req, res, next) {
+  try {
 
-  }catch(error){
+  } catch (error) {
     return next(error);
   }
 }
