@@ -12,7 +12,7 @@ const validateAskAgent = (req, res, next) => {
     }
     
     req.body.mensaje = mensajeValido
-    return next()
+    return next(error)
     
 }
 module.exports = {validateAskAgent}

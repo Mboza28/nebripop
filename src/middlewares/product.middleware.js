@@ -5,46 +5,32 @@ const {UUID_REGEX} = require('../controllers/user.controller')
 const validateNewProduct = (req, res, next) => {
   const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {};
 
-   if(!nombreProducto || !descripcionProducto || !precioProducto || !categoriaId){
+   if(nombreProducto === undefined || descripcionProducto  === undefined || precioProducto  === undefined || categoriaId  === undefined){
         return res.status(400).json({ok: false, mensaje: 'Los campos son obligatorios'})
     }
 
-// Aqui faltan muuchas verificaciones como que sean strings, que no exceda el tamaño de los campos de la base de datos, que el precio no pueda
-// ser menos que 0. Y caracteristicas no existe en la BBDD.
-    if (!nombreProducto || !descripcionProducto || !precioProducto || !categoriaId) {
-        return res.status(400).json({ok: false, mensaje: 'Todos los campos son obligatorios.'});
-    }
 
     if(nombreProducto){
-        if(typeof nombreProducto !== 'string' || nombreProducto.trim() < 255){
-            return res.status(400).json({
-                ok: false, 
-                mensaje: 'El titulo es obligatorio'
-            });
+        if(typeof nombreProducto !== 'string' || nombreProducto.trim().length === 0 ||nombreProducto.trim().length > 100){
+            return res.status(400).json({ok: false, mensaje: 'El titulo es obligatorio'});
         }
     }
 
     if(descripcionProducto){
-        if(typeof descripcionProducto !== 'string' || descripcionProducto.trim() < 255){
-            return res.status(400).json({
-                ok: false, 
-                mensaje: 'La descripcion es obligatoria'
-            });
+        if(typeof descripcionProducto !== 'string' || descripcionProducto.trim().length === 0 ||descripcionProducto.trim().length > 500){
+            return res.status(400).json({ok: false, mensaje: 'La descripcion es obligatoria'});
         }
     }
-    
+
+    const numeroPrecio = Number(precioProducto)
     if(precioProducto){
-        const numeroPrecio = Number(numeroPrecio)
-        if(isNaN(numeroPrecio) || numeroPrecio <= 0) {
+        if(precioProducto === ''|| precioProducto === null||isNaN(numeroPrecio) || numeroPrecio <= 0) {
         return res.status(400).json({ok: false, mensaje: 'El precio no debe ser negativo .'});
     }
     }
 
-    if(!categoriaId){
-        return res.status(400).json({
-            ok: false, 
-            mensaje: 'Debe existir una categoria principal obligatoria'
-        });
+    if(typeof categoriaId !== 'string'|| !UUID_REGEX.test(categoriaId) ){
+        return res.status(400).json({ok: false, mensaje: 'Debe existir una categoria principal obligatoria'});
     }
 
     req.body = {
@@ -54,56 +40,62 @@ const validateNewProduct = (req, res, next) => {
         categoriaId
     }
 
-next(error);
+next();
 }
 
-async function validateUpdateProduct(req, res, next){
+function validateUpdateProduct(req, res, next) {
+
+    const {productId} = req.params
+    if(!UUID_REGEX.test(productId)){
+        return res.status(400).json({ok:false, mensaje:'El ID no es valido.'})
+    }
     const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {};
     const newInformation = {};
 
-        if(!nombreProducto){
-            if(typeof nombreProducto !== 'string' || nombreProducto.trim() < 255){
+        if(nombreProducto !== undefined){
+            if(typeof nombreProducto !== 'string' ||nombreProducto.length === 0|| nombreProducto.trim().length > 100){
             return res.status(400).json({
                 ok: false, 
                 mensaje: 'El nombre del producto es obligatorio'
             });
         } else {
-            newInformation.nombreProducto = nombreProducto;
+            newInformation.nombreProducto = nombreProducto.trim();
         }   
         }
 
-        if(!descripcionProducto){
-            if(typeof descripcionProducto !== 'string' || descripcionProducto.trim() < 255){
+        if(descripcionProducto !== undefined){
+            if(typeof descripcionProducto !== 'string' || descripcionProducto.trim().length === 0 || descripcionProducto.trim().length > 500){
             return res.status(400).json({
                 ok: false,
                 mensaje: 'La descripcion del producto es obligatoria'
             });
         } else {
-            newInformation.descripcionProducto = descripcionProducto;
+            newInformation.descripcionProducto = descripcionProducto.trim();
         }   
         }
 
-           if(!precioProducto){
-            const numeroPrecio = Number(numeroPrecio)
-            if(isNaN(numeroPrecio < 0 )){
-            return res.status(400).json(ok = false, mensaje = 'El precio del producto es obligatorio')
-        } else {
-            newInformation.precioProducto
-        }   
+           if(precioProducto !== undefined){
+            const numeroPrecio = Number(precioProducto)
+            if(precioProducto === '' || precioProducto === null || typeof precioProducto === 'boolean' || !Number.isFinite(numeroPrecio) || numeroPrecio <= 0){
+            return res.status(400).json({ok: false, mensaje: 'El precio del producto es obligatorio'})
+        }
+            newInformation.precioProducto = numeroPrecio  
         }
 
-           if(!categoriaId){
-            return res.status(400).json(ok = false, mensaje = 'La categoria del producto es obligatoria')
-        } else {
-            newInformation.categoriaId
-        } 
+           if(categoriaId !== undefined){
+            if(typeof categoriaId !== 'string' || !UUID_REGEX.test(categoriaId)){
+                return res.status(400).json({ok: false, mensaje: 'La categoria del producto es obligatoria'})
+            }
+            newInformation.categoriaId = categoriaId
+        }
+            
         
-        if(newInformation.lenght === 0) {
+        if(Object.keys(newInformation).lenght === 0) {
             return res.status(400).json({ok:false, mensaje: 'Debes enviar al menos un dato para actualizar'})
         }
 
         req.body = newInformation
-        next(error)
+        next()
 }
 
     
@@ -113,40 +105,47 @@ const validateSearchByFilterProducts = (req, res, next) => {
         const {textoQueBuscaUsuario, categoriaId, maximoPrecio, radio, latitud, longitud, aceptaTransaccion} = req.query
         const filtros = {}
 
-        if(!textoQueBuscaUsuario){
-        if(typeof textoQueBuscaUsuario !== 'string' || textoQueBuscaUsuario.lenght > 255){
+        if(textoQueBuscaUsuario !== undefined){
+        if(typeof textoQueBuscaUsuario !== 'string' || textoQueBuscaUsuario.length > 255){
             return res.status(400).json({ok: false, mensaje: 'El texto debe ser valido o no superar los 255 caracteres'})
-        } else {
+        }
+        
+        if(textoQueBuscaUsuario.trim().length > 0) {
             filtros.textoQueBuscaUsuario = textoQueBuscaUsuario.trim()
         }
     }
 
-    if(!UUID_REGEX.test(categoriaId)){
+    if(categoriaId !== undefined) {
+         if(typeof categoriaId !== 'string' || !UUID_REGEX.test(categoriaId)){
         return res.status(400).json({ok:false, mensaje: 'Formato no valido'})
-    } else {
+    }
         filtros.categoriaId = categoriaId
     }
+   
 
-    if(!maximoPrecio){
+    if(maximoPrecio !== undefined){
         const precio = Number(maximoPrecio)
-        if(isNaN(precio) || precio < 0){
+        if(maximoPrecio === '' || typeof precioProducto === 'boolean' || !Number.isFinite(precio) || precio < 0){
             return res.status(400).json({ok: false, mensaje: 'El precio debe ser mayor o igual a 0'})
         } else {
-            filtros.precio = maximoPrecio
+            filtros.maximoPrecio = precio
         }
     }
 
-    if(!aceptaTransaccion == 'true' && !aceptaTransaccion == 'false'){
+    if(aceptaTransaccion !== undefined) {
+        if(aceptaTransaccion !== 'true' && aceptaTransaccion !== 'false'){
         return res.status(400).json({ok:false, mensaje: 'La transaccion se debe aceptar o cancelar'})
     } else {
         filtros.aceptaTransaccion = aceptaTransaccion === 'true'
     }
+    }
+    
 
-    if(latitud || longitud || radio) {
+    if(latitud !== undefined || longitud !== undefined || radio !== undefined) {
         const numeroLatitud = Number(latitud)
         const numeroLongitud = Number(longitud)
 
-        if(!latitud || !longitud || isNan(numeroLatitud) || isNaN(numeroLongitud) || numeroLatitud < -90 || numeroLatitud > 90 || numeroLongitud < -180 || numeroLongitud > 180){
+        if(!latitud || !longitud || isNaN(numeroLatitud) || isNaN(numeroLongitud) || numeroLatitud < -90 || numeroLatitud > 90 || numeroLongitud < -180 || numeroLongitud > 180){
             return res.status(400).json({ok:false, mensaje: 'Introduce unos rangos validos de psocion'})
         }
 
@@ -155,14 +154,16 @@ const validateSearchByFilterProducts = (req, res, next) => {
 
         if(radio){
             const numeroRadio = Number(radio)
-            if(!radio || isNan(numeroRadio) || numeroRadio <= 0 || numeroRadio > 99999){
+            if(!radio || isNaN(numeroRadio) || numeroRadio <= 0 || numeroRadio > 99999){
                 return res.status(400).json({ok:false, mensaje: 'El redio debe ser mayor o igual a 0'})
             }
+
+            filtros.radio = numeroRadio
         } 
     }
 
     req.filtros = filtros
-    next(error)
+    return next()
 }
 
     

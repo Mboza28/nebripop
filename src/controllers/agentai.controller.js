@@ -41,7 +41,6 @@ const preguntarAlAgente = async (req, res, next) => {
         return res.status(200).json({ok:true, respuesta: response.text})
     } catch(error){
         return res.status(429).json({ok:false, mensaje: 'El agente esta recibiendo demasiadas peticiones. Intentalo de nuevo mas tarde'})
-        next()
     }
 }
 
