@@ -9,18 +9,15 @@ const Transaccion = sequelize.define('Transaccion', {
   },
   comprador_id: {
     type: DataTypes.UUID,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   vendedor_id: {
     type: DataTypes.UUID,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   producto_id: {
     type: DataTypes.UUID,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   producto_trueque_id: {
     type: DataTypes.UUID,
@@ -40,8 +37,7 @@ const Transaccion = sequelize.define('Transaccion', {
   },
   estado: {
     type: DataTypes.ENUM('pendiente', 'aceptada', 'en_curso', 'completada', 'cancelada'),
-    defaultValue: 'pendiente',
-    unique: true
+    defaultValue: 'pendiente'
   },
   tracking_code: {
     type: DataTypes.STRING(22),
@@ -53,7 +49,14 @@ const Transaccion = sequelize.define('Transaccion', {
   },
 },{
   tableName: 'Transaccion',
-  timestamps: false
+  timestamps: false,
+  indexes: [
+    { fields: ['comprador_id'] },
+    { fields: ['vendedor_id'] },
+    { fields: ['producto_id'] },
+    { fields: ['estado'] },
+    { fields: ['producto_id', 'estado'] 
+  }]
 });
 
 module.exports = Transaccion;

@@ -9,8 +9,7 @@ const Categoria = sequelize.define('Categoria', {
   },
   nombre: {
     type: DataTypes.STRING(200),
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   imagen_url: {
     type: DataTypes.STRING(200),
