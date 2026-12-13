@@ -17,10 +17,10 @@ const { validateUUID } = require('../middlewares/validate.middleware');
 const router = express.Router();
 
 //COMPRAS
-router.post('/buy', verifyToken, startPurchase); // Desactivada: startShopping está vacía
+router.post('/buy', verifyToken, startPurchase); 
 
 //TRUEQUES
-router.put('/barter', verifyToken, startBarterOffer) // Desactivada: startSwap está vacía
+router.put('/barter', verifyToken, startBarterOffer) 
 
 
 //PUNTO DE ENCUENTRO

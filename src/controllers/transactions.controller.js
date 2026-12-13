@@ -15,7 +15,6 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-
 
 async function startPurchase(req, res, next) {
   try {
-
     const { comprador_id, vendedor_id, producto_id } = req.body;
 
     if (!comprador_id && vendedor_id) {
@@ -34,14 +33,59 @@ async function startPurchase(req, res, next) {
       })
     }
 
-    const compra = await createPurchase(comprador_id, vendedor_id, producto);
+    const compraEnEspera = await createPurchase(comprador_id, vendedor_id, producto);
 
-    res.status(200).json({
+    return res.status(200).json({
       ok: true,
-      compra
+      compraEnEspera
     })
 
   } catch (error) {
+    return next(error);
+  }
+}
+
+
+//SIMULACIÓN DE PAGO
+async function confirmPurcahse(req, res, next) {
+  try {
+    const { producto_id } = req.body;
+
+    const producto = await Producto.findByPk(producto_id);
+
+    if (!producto) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: "No se ha podido encontrar el producto."
+      })
+    }
+
+    const pago = Number(req.body.pago); //Aseguramos que sea un número
+
+    if (!Number.isFinite(pago)) { return res.status(404).json({ ok: false, mensaje: "Importe no válido" }) }; //Verificamos si no es un string o cualquier otra cosa que no sea un número.
+
+    if (pago < Number(producto.precio)) { return res.status(400).json({ ok: false, mensaje: "Saldo insuficiente." }) }
+
+    const [vendido] = await Producto.update(
+      { estado_publi: "vendido" },
+      { where: { id: producto_id, estado_publi: "activo" } }
+    )
+
+    if (vendido === 0) { return res.status(404).json({ ok: false, mensaje: "El producto ya no está disponible." }) }
+
+    return res.status(200).json({ ok: true, mensaje: "El pedido se ha vendido correctamente." });
+
+  } catch (error) {
+    return next(error)
+  }
+}
+
+
+async function rejectPurchase(req, res, next){
+  
+  try{
+
+  }catch(error){
     return next(error);
   }
 }
