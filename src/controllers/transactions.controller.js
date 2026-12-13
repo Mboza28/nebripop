@@ -1,7 +1,6 @@
-const Producto = require('../models/Producto');
-const Transaccion = require('../models/Transaccion');
-const PuntoEncuentro = require('../models/PuntoEncuentro')
-const { createBarter,
+const { Producto, Transaccion, PuntoEncuentro } = require('../models/asociaciones');
+const { 
+  createBarter,
   buscarTransaccionPorId,
   asignarPuntoEncuentroATransaccion,
   verTransacciones,
