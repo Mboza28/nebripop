@@ -116,6 +116,11 @@ async function rejectPurchase(req, res, next) {
 async function startBarterOffer(req, res, next) {
   try {
 
+
+    
+
+
+
   } catch (error) {
     return next(error);
   }
