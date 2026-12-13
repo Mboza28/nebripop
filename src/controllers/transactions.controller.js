@@ -47,9 +47,9 @@ async function startPurchase(req, res, next) {
 
 
 //SIMULACIÓN DE PAGO
-async function confirmPurcahse(req, res, next) {
+async function confirmPurchase(req, res, next) {
   try {
-    const { transaccion_id } = req.body;
+    const transaccion_id = req.params.id;
 
     const transaccion = await Transaccion.findByPk(transaccion_id);
 
@@ -95,6 +95,18 @@ async function confirmPurcahse(req, res, next) {
 
 async function rejectPurchase(req, res, next) {
   try {
+
+    const transaccion_id = req.params.id;
+
+    //Sólo se puede cancelar si es el comprador quién rechaza la transacción.
+    const [cancelada] = await Transaccion.update(
+      { estado: "cancelada" },
+      { where: { transaccion_id: transaccion_id, comprador_id: req.usuario.id, estado: "pendiente" } }
+    )
+
+    if (cancelada === 0) { return res.status(400).json({ ok: false, mensaje: "No se puede cancelar la transacción" }) }
+
+    return res.status(200).json({ ok: true, mensaje: "La transacción se ha cancelado correctamente." })
 
   } catch (error) {
     return next(error);
@@ -398,5 +410,7 @@ module.exports = {
   confirmBarterOffer,
   rejectBarterOffer,
   generateInvoice,
-  viewTransactions
+  viewTransactions,
+  confirmPurchase,
+  rejectPurchase
 };
