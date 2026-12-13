@@ -43,7 +43,11 @@ const Usuario = sequelize.define('Usuario', {
   reputacion: {
     type: DataTypes.DECIMAL(3, 2),
     allowNull: false,
-    defaultValue: 0.00
+    defaultValue: 0.00,
+    validate: {
+      min: 0,
+      max: 5
+    }
   },
   creado_en: {
     type: DataTypes.DATE,

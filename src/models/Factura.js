@@ -10,7 +10,8 @@ const Factura = sequelize.define('Factura', {
     },
     transaccion_id:{
         type: DataTypes.UUID,
-        allowNull: false
+        allowNull: false,
+        unique: true
     },
     importe:{
         type: DataTypes.DECIMAL(10,2),

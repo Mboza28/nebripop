@@ -9,7 +9,8 @@ const Valoracion = sequelize.define('Valoracion', {
     },
     transaccion_id:{
         type: DataTypes.UUID,
-        allowNull: false
+        allowNull: false,
+        unique: true
     },
     evaluado_id:{
         type: DataTypes.UUID,
@@ -17,7 +18,8 @@ const Valoracion = sequelize.define('Valoracion', {
     },
     evaluador_id:{
         type: DataTypes.UUID,
-        allowNull: false
+        allowNull: false,
+        unique: true
     },
     fecha:{
         type: DataTypes.DATE,

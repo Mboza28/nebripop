@@ -10,10 +10,12 @@ const Bloqueo = sequelize.define('Bloqueo', {
   usuario_id: {
     type: DataTypes.UUID,
     allowNull: false,
+    unique: true
   },
   usuario_bloqueado_id: {
     type: DataTypes.UUID,
     allowNull: false,
+    unique: true
   },
   motivo: {
     type: DataTypes.STRING(250),

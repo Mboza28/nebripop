@@ -16,8 +16,8 @@ const Reembolso = sequelize.define('Reembolso', {
         allowNull: false
     },
     estado:{
-        type: DataTypes.ENUM('Solicitado', 'Aprobado', 'Rechazado'),
-        defaultValue: 'Solicitado'
+        type: DataTypes.ENUM('solicitado', 'aprobado', 'rechazado','pendiente','completado'),
+        defaultValue: 'solicitado'
     },
     motivo:{
         type: DataTypes.STRING(200),

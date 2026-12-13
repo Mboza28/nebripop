@@ -9,7 +9,8 @@ const Conversacion = sequelize.define('Conversacion', {
     },
     comprador_id:{
         type: DataTypes.UUID,
-        allowNull: false
+        allowNull: false,
+        unique: true
     },
     vendedor_id:{
         type: DataTypes.UUID,
@@ -17,7 +18,8 @@ const Conversacion = sequelize.define('Conversacion', {
     },
     producto_id:{
         type: DataTypes.UUID,
-        allowNull: false
+        allowNull: false,
+        unique: true
     },
     creada_en:{
         type: DataTypes.DATE,
