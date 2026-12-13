@@ -25,7 +25,13 @@ async function buscarProductosPorUsuario(usuarioId){
 }
 
 const crearProducto = async (productoData) => {
-  return await Producto.create(productoData)
+  return await Producto.create({
+    nombre: productoData.nombre ?? productoData.nombreProducto,
+    descripcion: productoData.descripcion ?? productoData.descripcionProducto,
+    precio: productoData.precio ?? productoData.precioProducto,
+    categoria_id: productoData.categoria_id ?? productoData.categoriaId,
+    vendedor_id: productoData.vendedor_id ?? productoData.usuarioId
+  })
 }
 
 const buscarProductoPorId = async (productoId) => {
@@ -54,10 +60,14 @@ const buscarProductosParaFiltrar = async (filtros) => {
     aceptaTransaccion
   } = filtros
 
-  const where = {
-  estado_publicacion: 'activo'
-  };
-
+  const atributos = Producto.getAttributes()
+  const where = {}
+  if(atributos.estado_publicacion){
+    where.estado_publicacion = 'activo'
+  } else if (atributos.estado_publi){
+    where.estado_publi = 'activo'
+  }
+  
     if (textoQueBuscaUsuario) {
       where[Op.or] = [
         { titulo: { [Op.like]: `%${textoQueBuscaUsuario}%` } },
