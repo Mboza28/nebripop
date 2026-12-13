@@ -13,12 +13,12 @@ async function createBarter(comprador_id, vendedor_id, producto_id, producto_tru
   })
 }
 
-async function createPurchase(comprador_id, vendedor_id, producto_id, precio_final) {
+async function createPurchase(comprador_id, vendedor_id, producto) {
   return await Transaccion.create({
     comprador_id: comprador_id,
     vendedor_id: vendedor_id,
-    producto_id: producto_id,
-    precio_final: precio_final,
+    producto_id: producto.producto_id,
+    precio_final: producto.precio,
     tipo: "compra",
     estado: "pendiente"
   })
@@ -75,4 +75,4 @@ async function verDetallesTransaccion(transaccion_id, usuario_id) {
   });
 }
 
-module.exports = { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion, verTransacciones, verDetallesTransaccion, createInvoice };
+module.exports = { createBarter, buscarTransaccionPorId, asignarPuntoEncuentroATransaccion, verTransacciones, verDetallesTransaccion, createInvoice, createPurchase };
