@@ -17,7 +17,7 @@ async function startPurchase(req, res, next) {
   try {
     const { comprador_id, vendedor_id, producto_id } = req.body;
 
-    if (!comprador_id && vendedor_id) {
+    if (!comprador_id && !vendedor_id) {
       res.status(401).json({
         ok: false,
         mensaje: "No se ha podido identificar los id's de los usuarios."
@@ -101,7 +101,7 @@ async function rejectPurchase(req, res, next) {
     //Sólo se puede cancelar si es el comprador quién rechaza la transacción.
     const [cancelada] = await Transaccion.update(
       { estado: "cancelada" },
-      { where: { transaccion_id: transaccion_id, comprador_id: req.usuario.id, estado: "pendiente" } }
+      { where: { transaccion_id: transaccion_id, comprador_id: req.usuario.usuario_id, estado: "pendiente" } }
     )
 
     if (cancelada === 0) { return res.status(400).json({ ok: false, mensaje: "No se puede cancelar la transacción" }) }
