@@ -39,12 +39,12 @@ function signAndAttachToken(res, user) {
 
 async function register(req, res, next) {
   try {
-    const { email, nombre_usuario, password } = req.body || {};
+    const { email, userName, password } = req.body || {};
 
-    if (!email || !nombre_usuario || !password) {
+    if (!email || !userName || !password) {
       return res.status(400).json({
         ok: false,
-        mensaje: 'Debes indicar email, nombre_usuario y password.'
+        mensaje: 'Debes indicar email, nombre de usuario y password.'
       });
     }
 
@@ -56,7 +56,7 @@ async function register(req, res, next) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const normalizedName = nombre_usuario.trim().toLowerCase();
+    const normalizedName = userName.trim().toLowerCase();
 
     const emailExists = await buscarUsuarioPorEmail(normalizedEmail);
     if (emailExists) {
@@ -110,15 +110,22 @@ async function login(req, res, next) {
     if (!user || !user.hash) {
       return res.status(401).json({
         ok: false,
-        mensaje: 'Credenciales inválidas.'
+        mensaje: 'Credenciales invalidas.'
       });
+    }
+
+    if(user.estado !== 'activo'){
+      return res.status(403).json({
+        ok: false,
+        mensaje: "La cuenta esta inactiva o suspendida. Contacta con soporte."
+      })
     }
 
     const passwordOk = await bcrypt.compare(password, user.hash);
     if (!passwordOk) {
       return res.status(401).json({
         ok: false,
-        mensaje: 'Credenciales inválidas.'
+        mensaje: 'Credenciales invalidas.'
       });
     }
 
@@ -128,7 +135,7 @@ async function login(req, res, next) {
 
     return res.status(200).json({
       ok: true,
-      mensaje: 'Inicio de sesión correcto.',
+      mensaje: 'Inicio de sesion correcto.',
       usuario: usuarioSeguro
     });
   } catch (error) {

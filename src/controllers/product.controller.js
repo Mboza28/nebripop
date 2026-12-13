@@ -1,5 +1,5 @@
 const { buscarProductosPorUsuario, crearProducto, eliminarProducto, buscarProductoPorId, actualizarProducto, buscarProductosParaFiltrar } = require('../queries/product.queries');
-const { searchCategoriesById } = require('../queries/categories.queries')
+const { searchCategoriesById } = require('../queries/category.queries')
 const {paramsAvailableToChange} = require('../middlewares/product.middleware')
 
 const calcularDistanciaKilometros =(latitud1, latitud2, longitud1, longitud2) => {

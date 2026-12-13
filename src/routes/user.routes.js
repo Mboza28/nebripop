@@ -5,12 +5,11 @@ const {
     showMyProfile, 
     showReviewsUser, 
     showAchievements, 
-    showBlockedUsers,
-    mostrarTicketsSoporteUsuarioPerfil, 
-    mostrarTransaccionUsuarioPerfil , 
+    showBlockedUsers, 
     addBlockedUser, 
     removeBlockedUser,
-    modifyUserData
+    modifyUserData,
+    deleteUser
 } = require('../controllers/user.controller');
 
 const router = express.Router();
@@ -19,7 +18,7 @@ router.get('/me', verifyToken, showMyProfile);
 
 router.put('/me', verifyToken, modifyUserData);
 
-router.delete('/me', verifyToken, /** FALTA BORRAR UN USUARIO*/);
+router.delete('/me', verifyToken, deleteUser);
 
 router.get('/me/blocked', verifyToken, showBlockedUsers);
 
