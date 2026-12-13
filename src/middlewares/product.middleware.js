@@ -6,31 +6,46 @@ const validateNewProduct = (req, res, next) => {
   const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {};
 
    if(nombreProducto === undefined || descripcionProducto  === undefined || precioProducto  === undefined || categoriaId  === undefined){
-        return res.status(400).json({ok: false, mensaje: 'Los campos son obligatorios'})
+        return res.status(400).json({
+            ok: false, 
+            mensaje: 'Los campos son obligatorios'
+        })
     }
 
 
     if(nombreProducto){
-        if(typeof nombreProducto !== 'string' || nombreProducto.trim().length === 0 ||nombreProducto.trim().length > 100){
-            return res.status(400).json({ok: false, mensaje: 'El titulo es obligatorio'});
+        if(typeof nombreProducto !== 'string' || nombreProducto.trim().length === 0 || nombreProducto.trim().length > 100){
+            return res.status(400).json({
+                ok: false, 
+                mensaje: 'El titulo es obligatorio'
+            });
         }
     }
 
     if(descripcionProducto){
         if(typeof descripcionProducto !== 'string' || descripcionProducto.trim().length === 0 ||descripcionProducto.trim().length > 500){
-            return res.status(400).json({ok: false, mensaje: 'La descripcion es obligatoria'});
+            return res.status(400).json({
+                ok: false, 
+                mensaje: 'La descripcion es obligatoria'
+            });
         }
     }
 
     const numeroPrecio = Number(precioProducto)
     if(precioProducto){
         if(precioProducto === ''|| precioProducto === null||isNaN(numeroPrecio) || numeroPrecio <= 0) {
-        return res.status(400).json({ok: false, mensaje: 'El precio no debe ser negativo .'});
+        return res.status(400).json({
+            ok: false, 
+            mensaje: 'El precio no debe ser negativo .'
+        });
     }
     }
 
     if(typeof categoriaId !== 'string'|| !UUID_REGEX.test(categoriaId) ){
-        return res.status(400).json({ok: false, mensaje: 'Debe existir una categoria principal obligatoria'});
+        return res.status(400).json({
+            ok: false, 
+            mensaje: 'Debe existir una categoria principal obligatoria'
+        });
     }
 
     req.body = {
@@ -47,7 +62,10 @@ function validateUpdateProduct(req, res, next) {
 
     const {productId} = req.params
     if(!UUID_REGEX.test(productId)){
-        return res.status(400).json({ok:false, mensaje:'El ID no es valido.'})
+        return res.status(400).json({
+            ok:false, 
+            mensaje:'El ID no es valido.'
+        })
     }
     const { nombreProducto, descripcionProducto, precioProducto, categoriaId } = req.body || {};
     const newInformation = {};
@@ -77,14 +95,20 @@ function validateUpdateProduct(req, res, next) {
            if(precioProducto !== undefined){
             const numeroPrecio = Number(precioProducto)
             if(precioProducto === '' || precioProducto === null || typeof precioProducto === 'boolean' || !Number.isFinite(numeroPrecio) || numeroPrecio <= 0){
-            return res.status(400).json({ok: false, mensaje: 'El precio del producto es obligatorio'})
+            return res.status(400).json({
+                ok: false, 
+                mensaje: 'El precio del producto es obligatorio'
+            })
         }
             newInformation.precioProducto = numeroPrecio  
         }
 
            if(categoriaId !== undefined){
             if(typeof categoriaId !== 'string' || !UUID_REGEX.test(categoriaId)){
-                return res.status(400).json({ok: false, mensaje: 'La categoria del producto es obligatoria'})
+                return res.status(400).json({
+                    ok: false, 
+                    mensaje: 'La categoria del producto es obligatoria'
+                })
             }
             newInformation.categoriaId = categoriaId
         }
@@ -97,9 +121,6 @@ function validateUpdateProduct(req, res, next) {
         req.body = newInformation
         next()
 }
-
-    
-
 
 const validateSearchByFilterProducts = (req, res, next) => {
         const {textoQueBuscaUsuario, categoriaId, maximoPrecio, radio, latitud, longitud, aceptaTransaccion} = req.query
@@ -166,5 +187,8 @@ const validateSearchByFilterProducts = (req, res, next) => {
     return next()
 }
 
-    
-module.exports = { validateNewProduct, validateUpdateProduct, validateSearchByFilterProducts};
+module.exports = { 
+    validateNewProduct, 
+    validateUpdateProduct, 
+    validateSearchByFilterProducts
+};

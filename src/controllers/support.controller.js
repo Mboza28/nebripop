@@ -1,4 +1,10 @@
-const { crearTicketSoporte, buscarTodosLosTickets, buscarTicketsPorUsuario, buscarTicketPorId, actualizarTicketSoporte } = require('../queries/support.queries');
+const { 
+  crearTicketSoporte, 
+  buscarTodosLosTickets, 
+  buscarTicketsPorUsuario, 
+  buscarTicketPorId, 
+  actualizarTicketSoporte 
+} = require('../queries/support.queries');
 const Transaccion = require('../models/Transaccion');
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -98,12 +104,18 @@ async function getTicketById(req, res, next) {
     const { id } = req.params;
 
     if (!UUID_REGEX.test(id)) {
-      return res.status(400).json({ ok: false, mensaje: 'El ID del ticket no es válido.' });
+      return res.status(400).json({ 
+        ok: false, 
+        mensaje: 'El ID del ticket no es válido.' 
+      });
     }
 
     const ticket = await buscarTicketPorId(id);
     if (!ticket) {
-      return res.status(404).json({ ok: false, mensaje: 'El ticket no existe.' });
+      return res.status(404).json({ 
+        ok: false, 
+        mensaje: 'El ticket no existe.' 
+      });
     }
 
     if (!puedeAccederAlTicket(ticket, req.usuario)) {
@@ -126,12 +138,18 @@ async function updateTicket(req, res, next) {
     const { id } = req.params;
 
     if (!UUID_REGEX.test(id)) {
-      return res.status(400).json({ ok: false, mensaje: 'El ID del ticket no es válido.' });
+      return res.status(400).json({ 
+        ok: false, 
+        mensaje: 'El ID del ticket no es válido.' 
+      });
     }
 
     const ticket = await buscarTicketPorId(id);
     if (!ticket) {
-      return res.status(404).json({ ok: false, mensaje: 'El ticket no existe.' });
+      return res.status(404).json({ 
+        ok: false, 
+        mensaje: 'El ticket no existe.' 
+      });
     }
 
     const { estado, respuesta } = req.body;
@@ -182,4 +200,9 @@ async function updateTicket(req, res, next) {
   }
 }
 
-module.exports = { createTicket, getTickets, getTicketById, updateTicket };
+module.exports = { 
+  createTicket, 
+  getTickets, 
+  getTicketById, 
+  updateTicket 
+};

@@ -11,7 +11,10 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-
 async function showMeetingPoints(req, res, next) {
   try {
     const meetingPoints = await buscarPuntosEncuentro();
-    return res.status(200).json({ ok: true, meetingPoints });
+    return res.status(200).json({ 
+      ok: true, 
+      meetingPoints 
+    });
   } catch (error) {
     return next(error);
   }
@@ -22,15 +25,24 @@ async function showMeetingPointById(req, res, next) {
     const { id } = req.params;
 
     if (!UUID_REGEX.test(id)) {
-      return res.status(400).json({ ok: false, mensaje: 'El ID es incorrecto.' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'El ID es incorrecto.' 
+      });
     }
 
     const meetingPoint = await buscarPuntoEncuentroPorId(id);
     if (!meetingPoint) {
-      return res.status(404).json({ ok: false, mensaje: 'El punto de encuentro no existe.' });
+      return res.status(404).json({ 
+        ok: false, 
+        mensaje: 'El punto de encuentro no existe.' 
+      });
     }
 
-    return res.status(200).json({ ok: true, meetingPoint });
+    return res.status(200).json({ 
+      ok: true,
+      meetingPoint 
+    });
   } catch (error) {
     return next(error);
   }
@@ -51,14 +63,20 @@ async function createMeetingPoint(req, res, next) {
       latitud !== undefined && latitud !== null &&
       (Number.isNaN(Number(latitud)) || Number(latitud) < -90 || Number(latitud) > 90)
     ) {
-      return res.status(400).json({ ok: false, mensaje: 'La latitud no es válida (entre -90 y 90).' });
+      return res.status(400).json({ 
+        ok: false, 
+        mensaje: 'La latitud no es válida (entre -90 y 90).' 
+      });
     }
 
     if (
       longitud !== undefined && longitud !== null &&
       (Number.isNaN(Number(longitud)) || Number(longitud) < -180 || Number(longitud) > 180)
     ) {
-      return res.status(400).json({ ok: false, mensaje: 'La longitud no es válida (entre -180 y 180).' });
+      return res.status(400).json({ 
+        ok: false, 
+        mensaje: 'La longitud no es válida (entre -180 y 180).' 
+      });
     }
 
     const meetingPoint = await crearPuntoEncuentro({
@@ -83,12 +101,18 @@ async function updateMeetingPoint(req, res, next) {
     const { id } = req.params;
 
     if (!UUID_REGEX.test(id)) {
-      return res.status(400).json({ ok: false, mensaje: 'El ID es incorrecto.' });
+      return res.status(400).json({ 
+        ok: false, 
+        mensaje: 'El ID es incorrecto.' 
+      });
     }
 
     const meetingPoint = await buscarPuntoEncuentroPorId(id);
     if (!meetingPoint) {
-      return res.status(404).json({ ok: false, mensaje: 'El punto de encuentro no existe.' });
+      return res.status(404).json({ 
+        ok: false, 
+        mensaje: 'El punto de encuentro no existe.' 
+      });
     }
 
     const { nombre, direccion, latitud, longitud } = req.body;
@@ -96,14 +120,20 @@ async function updateMeetingPoint(req, res, next) {
 
     if (nombre !== undefined) {
       if (typeof nombre !== 'string' || !nombre.trim()) {
-        return res.status(400).json({ ok: false, mensaje: 'El nombre no es válido.' });
+        return res.status(400).json({ 
+          ok: false, 
+          mensaje: 'El nombre no es válido.' 
+        });
       }
       datos.nombre = nombre.trim();
     }
 
     if (direccion !== undefined) {
       if (typeof direccion !== 'string' || !direccion.trim()) {
-        return res.status(400).json({ ok: false, mensaje: 'La dirección no es válida.' });
+        return res.status(400).json({ 
+          ok: false, 
+          mensaje: 'La dirección no es válida.' 
+        });
       }
       datos.direccion = direccion.trim();
     }
@@ -112,7 +142,10 @@ async function updateMeetingPoint(req, res, next) {
       if (latitud === null) {
         datos.latitud = null;
       } else if (Number.isNaN(Number(latitud)) || Number(latitud) < -90 || Number(latitud) > 90) {
-        return res.status(400).json({ ok: false, mensaje: 'La latitud no es válida (entre -90 y 90).' });
+        return res.status(400).json({ 
+          ok: false, 
+          mensaje: 'La latitud no es válida (entre -90 y 90).' 
+        });
       } else {
         datos.latitud = latitud;
       }
@@ -122,7 +155,10 @@ async function updateMeetingPoint(req, res, next) {
       if (longitud === null) {
         datos.longitud = null;
       } else if (Number.isNaN(Number(longitud)) || Number(longitud) < -180 || Number(longitud) > 180) {
-        return res.status(400).json({ ok: false, mensaje: 'La longitud no es válida (entre -180 y 180).' });
+        return res.status(400).json({ 
+          ok: false, 
+          mensaje: 'La longitud no es válida (entre -180 y 180).' 
+        });
       } else {
         datos.longitud = longitud;
       }
@@ -152,12 +188,18 @@ async function deleteMeetingPoint(req, res, next) {
     const { id } = req.params;
 
     if (!UUID_REGEX.test(id)) {
-      return res.status(400).json({ ok: false, mensaje: 'El ID es incorrecto.' });
+      return res.status(400).json({ 
+        ok: false, 
+        mensaje: 'El ID es incorrecto.' 
+      });
     }
 
     const meetingPoint = await buscarPuntoEncuentroPorId(id);
     if (!meetingPoint) {
-      return res.status(404).json({ ok: false, mensaje: 'El punto de encuentro no existe.' });
+      return res.status(404).json({ 
+        ok: false, 
+        mensaje: 'El punto de encuentro no existe.' 
+      });
     }
 
     await eliminarPuntoEncuentro(id);

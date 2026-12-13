@@ -161,11 +161,21 @@ async function forgotPassword(req, res, next){
   try {
     const { email } = req.body || {};
 
-    if(!email) return res.status(400).json({ok: false,mensaje: "Email obligatorio" });
+    if(!email) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Email obligatorio" 
+      });
+    }
 
     const user = await buscarUsuarioPorEmail(email);
 
-    if(!user) return res.status(200).json({ok: true, mensaje: "Si el correo esta registrado, recibiras un enlace"});
+    if(!user) {
+      return res.status(200).json({
+        ok: true, 
+        mensaje: "Si el correo esta registrado, recibiras un enlace"
+      });
+    }
 
     const temporalToken = jwt.sign({ email: user.email}, jwt_secreta, {expiresIn: '10m'})
     //Hacer el token de un sólo uso y firmarlo con una clave secreta distinta del token de sesion
@@ -174,12 +184,13 @@ async function forgotPassword(req, res, next){
 
     //Habria que enviar un email al usuario con el link y el token con expiracion de 10 minutos (JTI)
 
-    return res.status(200).json({ok: true, mensaje:'Si el correo esta registrado, recibiras un enlace'})
+    return res.status(200).json({
+      ok: true, 
+      mensaje:'Si el correo esta registrado, recibiras un enlace'
+    })
 
   } catch (error) {
-
     return next(error);
-    
   }
 }
 
@@ -189,36 +200,57 @@ async function resetPassword(req, res, next){
 
     const { token, newPassword } = req.body || {};
 
-    if(!token || !newPassword) return res.status(400).json({ok: false, mensaje: "Token y nueva contraseña son obligatorios"});
+    if(!token || !newPassword) {
+      return res.status(400).json({
+        ok: false, 
+        mensaje: "Token y nueva contraseña son obligatorios"
+      });
+    }
 
-    if(newPassword.length < 8) return res.status(400).json({ok: false, mensaje: 'La contraseña debe tener al menos 8 caracteres'})
+    if(newPassword.length < 8) {
+      return res.status(400).json({
+        ok: false, 
+        mensaje: 'La contraseña debe tener al menos 8 caracteres'
+      });
+    }  
 
     let userDecoded;
 
     try{
       userDecoded = jwt.verify(token, jwt_secreta);
     } catch (error) {
-      return res.status(400).json({ok:false, mensaje: 'Token invalido'});
+      return res.status(400).json({
+        ok:false, 
+        mensaje: 'Token invalido'
+      });
     }
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
     const user = await buscarUsuarioPorEmail(userDecoded.email);
 
     if(!user){
-      return res.status(400).json({ok:false, mensaje: 'No existe el usuario'});
+      return res.status(400).json({
+        ok:false, 
+        mensaje: 'No existe el usuario'
+      });
     }
 
     const updateAnswer = await actualizarHashUsuario(user.usuario_id, hashedPassword);
 
-    if(!updateAnswer) return res.status(500).json({ok: false, mensaje: "No se pudo actualizar la contraseña"})
+    if(!updateAnswer) return res.status(500).json({
+      ok: false, 
+      mensaje: "No se pudo actualizar la contraseña"
+    })
 
     signAndAttachToken(res, user)
 
-    return res.status(200).json({ok: true, mensaje: "Contraseña actualizada"});
+    return res.status(200).json({
+      ok: true, 
+      mensaje: "Contraseña actualizada"
+    });
 
   } catch (error) {
     return next(error);
-
   }
 }
 

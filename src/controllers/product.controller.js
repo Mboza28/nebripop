@@ -1,4 +1,11 @@
-const { buscarProductosPorUsuario, crearProducto, eliminarProducto, buscarProductoPorId, actualizarProducto, buscarProductosParaFiltrar } = require('../queries/product.queries');
+const { 
+  buscarProductosPorUsuario, 
+  crearProducto, 
+  eliminarProducto, 
+  buscarProductoPorId, 
+  actualizarProducto, 
+  buscarProductosParaFiltrar 
+} = require('../queries/product.queries');
 const { buscarCategoriaPorId } = require('../queries/category.queries')
 const {UUID_REGEX} = require('./user.controller')
 
@@ -69,7 +76,10 @@ const deleteProduct = async (req, res, next) => {
     const sellerId = req.usuario.usuario_id;
 
     if(!UUID_REGEX.test(productId)){
-      return res.status(400).json({ok: false, mensaje: 'El ID del producto no es valido'})
+      return res.status(400).json({
+        ok: false, 
+        mensaje: 'El ID del producto no es valido'
+      })
     }
 
     const product = await buscarProductoPorId(productId);
@@ -102,11 +112,17 @@ const updateProduct = async(req, res, next) => {
 
     const producto = await buscarProductoPorId(productId)
     if(!producto){
-      return res.status(404).json({ok:false, mensaje: 'El producto no ha podido ser encontrado o no existe'})
+      return res.status(404).json({
+        ok:false, 
+        mensaje: 'El producto no ha podido ser encontrado o no existe'
+      })
     }
 
     if(producto.vendedor_id !== userId){
-      return res.status(403).json({ok:false, mensaje: 'El producto no puede ser modificado porque no pertenece a tu Id'})
+      return res.status(403).json({
+        ok: false,
+        mensaje: 'El producto no puede ser modificado porque no pertenece a tu Id'
+      })
     }
 
     const updateData ={}
@@ -116,19 +132,28 @@ const updateProduct = async(req, res, next) => {
     if(req.body.categoriaId !== undefined) updateData.categoria_id = req.body.categoriaId
 
     if(req.body.categoriaId !== undefined){
-      const categoria = await searchCategoriesById(req.body.categoriaId)
+      const categoria = await buscarCategoriaPorId(req.body.categoriaId)
     if(!categoria){
-      return res.status(400).json({ok:false, mensaje: 'Categoria no existente'})
+      return res.status(400).json({
+        ok:false, 
+        mensaje: 'Categoria no existente'
+      })
     }
       updateData.categoria_id = req.body.categoriaId
     }
     
     if(Object.keys(updateData).lenght === 0){
-    return res.status(400).json({ok:false, mensaje: 'Datos incorrectos para actualizar'})
+    return res.status(400).json({
+      ok:false, 
+      mensaje: 'Datos incorrectos para actualizar'
+    })
     }
 
     const updatedProduct = await actualizarProducto(productId, updateData)
-    return res.status(200).json({ok:true, mensaje:'Producto actualizado', product: updatedProduct})
+    return res.status(200).json({
+      ok: true, 
+      mensaje:'Producto actualizado', product: updatedProduct
+    })
 
   } catch(error){
   return next(error)
@@ -194,9 +219,19 @@ const searchProducts = async (req, res, next) => {
       }
     }
 
-    return res.status(200).json({ok:true, mensaje: 'Productos buscados', productos})
+    return res.status(200).json({
+      ok:true, 
+      mensaje: 'Productos buscados', 
+      productos
+    })
   } catch(error){
     next(error)
   }
 }
-module.exports = { showProductsProfile, createNewProduct, deleteProduct, updateProduct, searchProducts };
+module.exports = { 
+  showProductsProfile, 
+  createNewProduct, 
+  deleteProduct,
+  updateProduct, 
+  searchProducts 
+};
