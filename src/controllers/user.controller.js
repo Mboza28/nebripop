@@ -4,8 +4,6 @@ const {
     buscarValoracionesUsuario, 
     buscarLogrosUsuario, 
     buscarUsuariosBloqueados, 
-    buscarTicketsSoporteUsuario, 
-    buscarTransaccionUsuario,
     añadirUsuarioBloqueado, 
     eliminarUsuarioBloqueado,
     modificarDatosUsuario
@@ -208,30 +206,6 @@ async function removeBlockedUser(req, res, next){
     }
 }
 
-async function mostrarTicketsSoporteUsuarioPerfil(req, res, next){
-    try{
-        const tickets = await buscarTicketsSoporteUsuario(req.usuario.usuario_id);
-        return res.status(200).json({
-            ok: true, 
-            tickets
-        });
-    }catch (error){
-        return next(error);
-    }
-}
-
-async function mostrarTransaccionUsuarioPerfil(req, res, next){
-    try{
-        const transacciones = await buscarTransaccionUsuario(req.usuario.usuario_id);
-        return res.status(200).json({
-            ok:true, 
-            transacciones
-        });
-    }catch (error){
-        return next(error);
-    }
-}
-
 async function modifyUserData(req, res, next){
     try {
         const userId = req.usuario.usuario_id;
@@ -243,6 +217,49 @@ async function modifyUserData(req, res, next){
             })
         }
 
+        const { email, userName , bio } = req.body || {};
+
+        if (!email || !userName) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: "Datos de usuario a modificar necesarios."
+            });
+        }
+
+        if(typeof(email) !== 'string' || email.length > 150){
+            return res.status(400).json({
+                ok: false,
+                mensaje: "El email tiene un formato invalido"
+            });
+        }
+
+        if(typeof(userName) !== 'string' || userName.length > 50){
+            return res.status(400).json({
+                ok: false,
+                mensaje: "El nombre de usuario tiene un formato invalido"
+            });
+        }
+
+        if(typeof(bio) !== 'string' ||bio.trim().length > 255){
+            return res.status(400).json({
+                ok: false,
+                mensaje: "Longitud de la biografía excedida."
+            });
+        }
+
+        let normalizedBio = bio.trim();
+
+        if(normalizedBio === ""){
+            normalizedBio = null;
+        }
+
+        const nomalizedEmail = email.trim().toLowerCase();
+        const nomalizedUserName = userName.trim(); 
+
+
+
+
+
         
     } catch (error) {
         return next(error);
@@ -250,14 +267,13 @@ async function modifyUserData(req, res, next){
 }
 
 module.exports = { 
+    UUID_REGEX,
     showProfile, 
     showMyProfile, 
     showReviewsUser, 
     showAchievements, 
     addBlockedUser, 
     removeBlockedUser,
-    showBlockedUsers, 
-    mostrarTicketsSoporteUsuarioPerfil, 
-    mostrarTransaccionUsuarioPerfil,
+    showBlockedUsers,
     modifyUserData
 };

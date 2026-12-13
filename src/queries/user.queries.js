@@ -154,91 +154,8 @@ async function eliminarUsuarioBloqueado(usuarioId, usuarioBloqueadoId){
   });
 }
 
-async function buscarTicketsSoporteUsuario(usuarioId){
-  if(!usuarioId) return [];
-  return TicketSoporte.findAll({
-    where:{
-    usuario_id: usuarioId
-    },
-    include:[
-      {
-        model: Usuario,
-        as: 'administrador',
-        attributes:['usuario_id', 'nombre_usuario', 'reputacion', 'verificado']
-      },
-      {
-        model: Transaccion,
-        as:'transaccion',
-        attributes:['transaccion_id', 'tipo', 'estado', 'precio_final'],
-        include:[
-          {
-            model: Producto,
-            as: 'producto',
-            attributes:['producto_id', 'titulo']
-          }
-        ]
-      }
-    ],
-    order:[['fecha','DESC']]
-  })
-}
-
-async function buscarTransaccionUsuario(usuarioId){
-  if(!usuarioId) return [];
-
-  const transacciones = await Transaccion.findAll({
-    where:{
-      [Op.or]:[
-        {comprador_id: usuarioId},
-        {vendedor_id: usuarioId}
-      ]
-    },
-    include:[
-      {
-        model: Usuario,
-        as: 'comprador',
-        attributes:['usuario_id', 'nombre_usuario', 'reputacion', 'verificado']
-      },
-      {
-        model: Usuario,
-        as: 'vendedor',
-        attributes:['usuario_id', 'nombre_usuario', 'reputacion', 'verificado']
-      },
-      {
-        model: Producto,
-        as: 'producto',
-        attributes:['producto_id', 'titulo', 'precio']
-      },
-      {
-        model: Producto,
-        as: 'productoTrueque',
-        attributes:['producto_id', 'titulo', 'precio']
-      },
-      {
-        model: PuntoEncuentro,
-        as: 'puntoEncuentro',
-        attributes:['punto_encuentro_id', 'nombre', 'direccion']
-      }
-    ],
-    order: [['fecha', 'DESC']]
-  })
-  return transacciones.map((transaccion) => {
-    const datos = transaccion.toJSON();
-
-    if (datos.tipo === 'trueque'){
-      datos.tipoUsuario = 'trueque'
-    }else if(String(datos.comprador_id) === String(usuarioId)){
-      datos.tipoUsuario = 'compra'
-    }else{
-      datos.tipoUsuario = 'venta'
-    }
-
-    return datos;
-  })
-}
-
 async function modificarDatosUsuario(datosUsuario){
-
+  
 }
 
 module.exports = {
@@ -253,7 +170,5 @@ module.exports = {
   buscarUsuariosBloqueados,
   añadirUsuarioBloqueado,
   eliminarUsuarioBloqueado,
-  buscarTicketsSoporteUsuario,
-  buscarTransaccionUsuario,
   modificarDatosUsuario
 };

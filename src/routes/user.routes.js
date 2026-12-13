@@ -34,8 +34,4 @@ router.get('/:id/reviews', showReviewsUser);
 
 router.get('/:id', showProfile);
 
-router.get('/perfil/tickets-soporte', verifyToken, mostrarTicketsSoporteUsuarioPerfil);
-
-router.get('/perfil/transacciones', verifyToken, mostrarTransaccionUsuarioPerfil);
-
 module.exports = router;

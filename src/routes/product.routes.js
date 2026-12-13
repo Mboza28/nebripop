@@ -1,11 +1,8 @@
 const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
-const { showProductsProfile } = require('../controllers/product.controller');
-const { createNewProduct } = require('../controllers/product.controller');
-const { validateNewProduct, validateUpdateProduct } = require('../middlewares/product.middleware');
+const { showProductsProfile, createNewProduct, deleteProduct, updateProduct, searchProducts} = require('../controllers/product.controller');
+const { validateNewProduct, validateUpdateProduct, validateSearchByFilterProducts } = require('../middlewares/product.middleware');
 const { authRol }= require('../middlewares/auth.middleware');
-const { deleteProduct } = require('../controllers/product.controller');
-const { updateProduct } = require('../controllers/product.controller')
 
 const router = express.Router();
 
@@ -15,6 +12,8 @@ router.post('/create', authRol, verifyToken, validateNewProduct, createNewProduc
 
 router.delete('/:productId', verifyToken, deleteProduct);
 
-router.update('/:productId', verifyToken, validateUpdateProduct, updateProduct)
+router.patch('/:productId', verifyToken, validateUpdateProduct, updateProduct, searchProducts)
+
+router.get('/', validateSearchByFilterProducts)
 
 module.exports = router;
