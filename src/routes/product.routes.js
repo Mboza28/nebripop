@@ -8,12 +8,12 @@ const router = express.Router();
 
 router.get('/me', verifyToken, showProductsProfile);
 
-router.post('/create', authRol, verifyToken, validateNewProduct, createNewProduct);
+router.post('/create', verifyToken, validateNewProduct, createNewProduct);
 
 router.delete('/:productId', verifyToken, deleteProduct);
 
-router.patch('/:productId', verifyToken, validateUpdateProduct, updateProduct, searchProducts)
+router.patch('/:productId', verifyToken, validateUpdateProduct, updateProduct)
 
-router.get('/', validateSearchByFilterProducts)
+router.get('/', validateSearchByFilterProducts, searchProducts)
 
 module.exports = router;

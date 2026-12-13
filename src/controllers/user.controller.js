@@ -1,12 +1,15 @@
 const { 
+    buscarUsuarioPorEmail,
     buscarUsuarioPublicoPorId, 
+    buscarUsuarioPorNombreUsuario,
     buscarUsuarioPorId, 
     buscarValoracionesUsuario, 
     buscarLogrosUsuario, 
     buscarUsuariosBloqueados, 
     añadirUsuarioBloqueado, 
     eliminarUsuarioBloqueado,
-    modificarDatosUsuario
+    modificarDatosUsuario,
+    eliminarUsuarioPorId
 } = require('../queries/user.queries');
 
 // Validación rápida de UUID v4 / formato UUID estándar
@@ -209,61 +212,164 @@ async function removeBlockedUser(req, res, next){
 async function modifyUserData(req, res, next){
     try {
         const userId = req.usuario.usuario_id;
+        const { email, userName , biografia } = req.body || {};
 
-        if(!userId){
-            return res.status(400).json({
-                ok: false,
-                mensaje: "ID de usuario no es valido."
-            })
+        const data = {};
+
+        if ( email !== undefined) {
+            if(typeof email !== 'string'){
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: "El email debe ser un texto."
+                });
+            }    
+        
+
+            const normalizedEmail = email.trim().toLowerCase();
+
+            if(!normalizedEmail){
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: "El email es obligatorio."
+                });
+            }
+
+            if(normalizedEmail.length > 150){
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: "El email no puede superar 150 caracteres."
+                });
+            }
+
+            data.email = normalizedEmail;
         }
 
-        const { email, userName , bio } = req.body || {};
+        if ( userName !== undefined) {
+            if(typeof userName !== 'string'){
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: "El nombre de usuario debe ser un texto."
+                });
+            }    
+        
 
-        if (!email || !userName) {
+            const normalizedUserName = userName.trim().toLowerCase();
+
+            if(!normalizedUserName){
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: "El nombre de usuario es obligatorio"
+                })
+            }
+
+            if (normalizedUserName.length < 3 || normalizedUserName.length > 50) {
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: 'El nombre de usuario debe tener entre 3 y 50 caracteres.'
+                });
+            }
+
+            data.nombre_usuario = normalizedUserName;
+        }
+
+        if (biografia !== undefined) {
+            if (biografia === null) {
+                data.biografia = null;
+            } else if (typeof biografia === 'string') {
+                const normalizedBio = biografia.trim();
+
+                if (normalizedBio.length > 255) {
+                    return res.status(400).json({
+                        ok: false,
+                        mensaje: 'La biografia no puede superar los 255 caracteres.'
+                    });
+                }
+
+                data.biografia = normalizedBio;
+                if(data.biografia === ''){
+                    data.biografia = null;
+                } 
+
+            } else {
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: 'La biografia debe ser texto.'
+                });
+            }
+        }
+
+        if (Object.keys(data).length === 0) {
             return res.status(400).json({
                 ok: false,
-                mensaje: "Datos de usuario a modificar necesarios."
+                mensaje: 'Debes enviar al menos un campo para modificar: email, nombre de usuario o biografia.'
             });
         }
 
-        if(typeof(email) !== 'string' || email.length > 150){
-            return res.status(400).json({
+        if(data.email) {
+            const existEmail = await buscarUsuarioPorEmail(data.email);
+            
+            if(existEmail && String(existEmail.usuario_id) !== String(userId)){
+                return res.status(409).json({
+                    ok: false,
+                    mensaje: "El email ya esta registrado."
+                })
+            }
+        }
+
+        if(data.nombre_usuario){
+            const existUserName = await buscarUsuarioPorNombreUsuario(data.nombre_usuario)
+
+            if(existUserName && String(existUserName.usuario_id) !== String(userId)){
+                return res.status(409).json({
+                    ok: false,
+                    mensaje: "El nombre de usuario ya esta en uso."
+                })
+            }
+        }
+
+        const updatedUser = await modificarDatosUsuario(userId, data);
+
+        if (!updatedUser) {
+            return res.status(404).json({
                 ok: false,
-                mensaje: "El email tiene un formato invalido"
+                mensaje: 'Usuario no encontrado.'
             });
         }
 
-        if(typeof(userName) !== 'string' || userName.length > 50){
-            return res.status(400).json({
-                ok: false,
-                mensaje: "El nombre de usuario tiene un formato invalido"
-            });
-        }
-
-        if(typeof(bio) !== 'string' ||bio.trim().length > 255){
-            return res.status(400).json({
-                ok: false,
-                mensaje: "Longitud de la biografía excedida."
-            });
-        }
-
-        let normalizedBio = bio.trim();
-
-        if(normalizedBio === ""){
-            normalizedBio = null;
-        }
-
-        const nomalizedEmail = email.trim().toLowerCase();
-        const nomalizedUserName = userName.trim(); 
-
-
-
-
-
+        return res.status(200).json({
+            ok: true,
+            mensaje: 'Perfil actualizado correctamente.',
+            user: updatedUser
+        });
         
     } catch (error) {
         return next(error);
     }
+}
+
+async function deleteUser(req, res, next){
+    try {
+        const userId = req.usuario.usuario_id;
+
+        const removed = await eliminarUsuarioPorId(userId);
+
+        if(!removed){
+            return res.status(404).json({
+                ok: false,
+                mensaje: "Usuario no encontrado."
+            })
+        }
+
+        res.clearCookie('nebripop_token', { path: '/' });
+
+        return res.status(200).json({
+            ok: true,
+            mensaje: "Usuario eliminado con exito."
+        })
+    } catch (error) {
+        return next(error);
+    }
+    
 }
 
 module.exports = { 
@@ -275,5 +381,6 @@ module.exports = {
     addBlockedUser, 
     removeBlockedUser,
     showBlockedUsers,
-    modifyUserData
+    modifyUserData,
+    deleteUser
 };

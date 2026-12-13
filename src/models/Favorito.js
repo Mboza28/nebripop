@@ -10,10 +10,12 @@ const Favorito = sequelize.define('Favorito', {
   usuario_id: {
     type: DataTypes.UUID,
     allowNull: false,
+    unique: true
   },
   producto_id: {
     type: DataTypes.UUID,
     allowNull: false,
+    unique: true
   },
   creado_en: {
     type: DataTypes.DATE,

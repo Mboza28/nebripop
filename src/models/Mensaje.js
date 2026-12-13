@@ -13,7 +13,7 @@ const Mensaje = sequelize.define('Mensaje', {
     },
     usuario_id:{
         type: DataTypes.UUID,
-        allowNull: false
+        allowNull: false,
     },
     contenido:{
         type: DataTypes.TEXT,

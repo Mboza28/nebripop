@@ -1,14 +1,10 @@
 const { Op } = require('sequelize');
 const { 
   Usuario, 
-  Producto, 
   Valoracion, 
   Logro, 
   UsuarioLogro, 
-  Bloqueo,
-  TicketSoporte, 
-  Transaccion, 
-  PuntoEncuentro 
+  Bloqueo
 } = require('../models/asociaciones');
 
 async function buscarUsuarioPorEmail(email, incluirHash = false){
@@ -52,7 +48,11 @@ async function buscarUsuarioPorId(usuarioId){
 async function buscarUsuarioPublicoPorId(usuarioId){
   if(!usuarioId) return null;
 
-  return Usuario.findByPk(usuarioId,{
+  return Usuario.findOne({
+    where: {
+      usuario_id: usuarioId,
+      estado: 'activo'
+    },
     attributes: ['usuario_id', 'nombre_usuario', 'reputacion', 'biografia', 'verificado', 'creado_en', 'rol']
   });
 }
@@ -154,8 +154,44 @@ async function eliminarUsuarioBloqueado(usuarioId, usuarioBloqueadoId){
   });
 }
 
-async function modificarDatosUsuario(datosUsuario){
-  
+async function modificarDatosUsuario(usuarioId, datos){
+  await Usuario.update(datos, {
+    where: {
+      usuario_id: usuarioId
+    }
+  })
+
+  return Usuario.findByPk(usuarioId, {
+    attributes: {
+      exclude: ['hash']
+    }
+  })
+}
+
+async function eliminarUsuarioPorId(usuarioId){
+  if(!usuarioId) return false;
+  // No lo borramos porque daria error por las restricciones del modelo y las relaciones
+  // en el borrado con otras tablas como transacciones, mensajes, conversaciones...
+  const [filasActualizadas] = await Usuario.update(
+    {
+      estado: 'inactivo',
+      // Email y username únicos por usuario: liberan los originales y no chocan
+      // con los de otras cuentas eliminadas.
+      email: `eliminado_${usuarioId}@anonimo.invalid`,
+      nombre_usuario: `eliminado_${usuarioId}`,
+      biografia: null,
+      // En la BBDD actual latitud/longitud son NOT NULL (aunque el modelo las
+      // declara nullable), así que se anonimizan con coordenadas neutras.
+      latitud: 0,
+      longitud: 0,
+      verificado: false,
+      hash: 'eliminado'
+    },{
+    where:{
+      usuario_id: usuarioId
+    }
+  })
+  return filasActualizadas > 0;
 }
 
 module.exports = {
@@ -170,5 +206,6 @@ module.exports = {
   buscarUsuariosBloqueados,
   añadirUsuarioBloqueado,
   eliminarUsuarioBloqueado,
-  modificarDatosUsuario
+  modificarDatosUsuario,
+  eliminarUsuarioPorId
 };
