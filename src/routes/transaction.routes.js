@@ -1,30 +1,38 @@
 const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
 const {
-  startShopping,
-  startSwap,
+  startPurchase,
+  startBarterOffer,
   createBarterOffer,
   linkMeetingPoint,
   confirmBarterOffer,
   rejectBarterOffer,
   viewTransactionsDetails,
   generateInvoice,
-  viewTransactions
+  viewTransactions,
+  confirmPurchase,
+  rejectPurchase
 } = require('../controllers/transactions.controller');
 
 const { validateUUID } = require('../middlewares/validate.middleware');
 
 const router = express.Router();
 
-//COMPRAS
-// router.post('/buy', verifyToken, startShopping); // Desactivada: startShopping está vacía
+//empezar compra
+router.post('/buy', verifyToken, startPurchase); 
 
-//TRUEQUES
-// router.put('/barter', verifyToken, startSwap) // Desactivada: startSwap está vacía
+//emepzar oferta
+router.put('/barter', verifyToken, startBarterOffer) 
 
 
 //PUNTO DE ENCUENTRO
 router.put('/:id/meeting-point', verifyToken, linkMeetingPoint);
+
+//confirmar compra
+router.patch(':id/confirmPruchase', verifyToken, validateUUID, confirmPurchase)
+
+//rechazar compra
+router.patch(':id/rejectPurchase', verifyToken, validateUUID, rejectPurchase)
 
 //Oferta de intercambio
 router.post('/barter/offer', verifyToken, createBarterOffer)
