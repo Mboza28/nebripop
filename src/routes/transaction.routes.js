@@ -1,8 +1,8 @@
 const express = require('express');
 const { verifyToken } = require('../middlewares/auth.middleware');
 const {
-  startShopping,
-  startSwap,
+  startPurchase,
+  startBarterOffer,
   createBarterOffer,
   linkMeetingPoint,
   confirmBarterOffer,
@@ -17,10 +17,10 @@ const { validateUUID } = require('../middlewares/validate.middleware');
 const router = express.Router();
 
 //COMPRAS
-// router.post('/buy', verifyToken, startShopping); // Desactivada: startShopping está vacía
+router.post('/buy', verifyToken, startPurchase); // Desactivada: startShopping está vacía
 
 //TRUEQUES
-// router.put('/barter', verifyToken, startSwap) // Desactivada: startSwap está vacía
+router.put('/barter', verifyToken, startBarterOffer) // Desactivada: startSwap está vacía
 
 
 //PUNTO DE ENCUENTRO

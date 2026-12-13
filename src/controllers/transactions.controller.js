@@ -6,7 +6,8 @@ const { createBarter,
   asignarPuntoEncuentroATransaccion,
   verTransacciones,
   verDetallesTransaccion,
-  createInvoice
+  createInvoice,
+  createPurchase
 } = require('../queries/transactions.queries');
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -14,6 +15,31 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-
 
 async function startPurchase(req, res, next) {
   try {
+
+    const { comprador_id, vendedor_id, producto_id } = req.body;
+
+    if (!comprador_id && vendedor_id) {
+      res.status(401).json({
+        ok: false,
+        mensaje: "No se ha podido identificar los id's de los usuarios."
+      })
+    }
+
+    const producto = await Producto.findByPk(producto_id);
+
+    if (!producto) {
+      res.status(400).json({
+        ok: false,
+        mensaje: "No se ha podido encontrar el producto."
+      })
+    }
+
+    const compra = await createPurchase(comprador_id, vendedor_id, producto);
+
+    res.status(200).json({
+      ok: true,
+      compra
+    })
 
   } catch (error) {
     return next(error);
