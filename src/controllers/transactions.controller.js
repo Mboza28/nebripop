@@ -172,12 +172,23 @@ async function generateInvoice(req, res, next) {
 
     const { id } = req.params;
 
+    const usuario_id = req.usuario.usuario_id;
+
+    if (!usuario_id) { return res.status(400).json({ ok: false, mensaje: "No se ha encontrado el id del usuario." }) };
+
     const transaccion = await Transaccion.findByPk(id);
 
     if (!transaccion) {
       return res.status(404).json({
         ok: false,
         mensaje: "La transacción no existe."
+      })
+    }
+
+    if (transaccion.comprador_id !== usuario_id || transaccion.vendedor_id !== usuario_id) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "No puedes generar la factura si no has hecho la compra."
       })
     }
 
