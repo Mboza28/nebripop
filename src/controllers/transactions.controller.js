@@ -1,4 +1,4 @@
-const { Producto, Transaccion, PuntoEncuentro } = require('../models/asociaciones');
+const { Producto, Transaccion, PuntoEncuentro, Valoracion } = require('../models/asociaciones');
 const {
   createBarter,
   buscarTransaccionPorId,
@@ -47,8 +47,8 @@ async function startPurchase(req, res, next) {
       return res.status(400).json({ ok: false, mensaje: "El vendedor no coincide con el dueño del producto." })
     }
 
-    if(producto.estado !== "activo"){
-      return res.status(400).json({ok: false, mensaje: "El producto no está disponible."})
+    if (producto.estado !== "activo") {
+      return res.status(400).json({ ok: false, mensaje: "El producto no está disponible." })
     }
 
 
@@ -210,7 +210,7 @@ async function createBarterOffer(req, res, next) {
       mensaje: "Oferta de intercambio enviada."
     })
 
-    
+
   } catch (error) {
     return next(error);
   }
@@ -461,6 +461,119 @@ async function linkMeetingPoint(req, res, next) {
   }
 }
 
+
+async function classifyTransaction(req, res, next) {
+  try {
+
+    const transaccion_id = req.params.id;
+    const usuario_id = req.usuario.usuario_id;
+    const { comentario, puntuacion } = req.body;
+    const p = Number(puntuacion);
+
+    const transaccion = await Transaccion.findByPk(transaccion_id);
+    if (!transaccion) { return res.status(400).json({ ok: false, mensaje: "No se ha encontrado la transacción." }) };
+
+
+
+    const esComprador = transaccion.comprador_id == usuario_id;
+    const esVendedor = transaccion.vendedor_id == usuario_id;
+
+    if (!esComprador && !esVendedor) { return res.status(400).json({ ok: false, mensaje: "No puedes valorar esta transacción." }) }
+
+    if (transaccion.estado !== "completada") { return res.status(400).json({ ok: false, mensaje: "Sólo se pueden valorar transacciones completadas." }) }
+
+    const valoracion = await Valoracion.create({
+      transaccion_id: transaccion.transaccion_id,
+      evaluado_id: transaccion.vendedor_id,
+      evaluador_id: transaccion.comprador_id,
+      comentario: comentario,
+      puntuacion: p,
+    })
+
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: "Se ha valorado la transacción con éxito.",
+      valoracion
+    })
+
+  } catch (error) {
+    return next(error);
+  }
+
+}
+
+async function requestRefund(req, res, next) {
+  try {
+    const transaccion_id = req.params.id;
+    const comprador_id = req.usuario.usuario_id;
+
+    const [solicitado] = await Transaccion.update(
+      { estado: "reembolso_solicitado" },
+      { where: { transaccion_id: transaccion_id, comprador_id: comprador_id, estado: "completada" } }
+    );
+
+    if (solicitado === 0) { return res.status(400).json({ ok: false, mensaje: "No se ha podido solicitar el reembolso." }) };
+
+    return res.status(200).json({ ok: true, mensaje: "Se ha solicitado el reembolso correctamente." });
+
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+async function approveRefund(req, res, next) {
+  try {
+    const transaccion_id = req.params.id;
+    const vendedor_id = req.usuario.usuario_id;
+
+    const [aprobado] = await Transaccion.update(
+      { estado: "reembolsado" },
+      {
+        where: {
+          transaccion_id: transaccion_id,
+          vendedor_id: vendedor_id,
+          estado: "reembolso_solicitado"
+        }
+      }
+    );
+
+    if (aprobado === 0) { return res.status(400).json({ ok: false, mensaje: "No se ha podido reembolsar el producto." }) };
+
+    return res.status(200).json({ ok: true, mensaje: "El producto se ha reembolsado con éxito." })
+
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+async function rejectRefund(req, res, next) {
+  try {
+    const transaccion_id = req.params.id;
+    const vendedor_id = req.usuario.usuario_id;
+
+    const [rechazado] = await Transaccion.update(
+      { estado: "en_disputa" },
+      {
+        where: {
+          transaccion_id: transaccion_id,
+          vendedor_id: vendedor_id,
+          estado: "reembolso_solicitado"
+        }
+      }
+    );
+
+    if (rechazado === 0) { return res.status(400).json({ ok: false, mensaje: "No se ha podido rechazar el reembolso de el producto." }) };
+
+    return res.status(200).json({ ok: true, mensaje: "La petición de reembolso se ha rechazado correctamente." })
+
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   startPurchase,
   startBarterOffer,
@@ -473,5 +586,9 @@ module.exports = {
   generateInvoice,
   viewTransactions,
   confirmPurchase,
-  rejectPurchase
+  rejectPurchase,
+  classifyTransaction,
+  requestRefund,
+  approveRefund,
+  rejectRefund
 };
