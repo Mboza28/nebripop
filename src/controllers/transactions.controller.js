@@ -19,6 +19,8 @@ async function startPurchase(req, res, next) {
 
     const comprador_id = req.usuario.usuario_id;
     const { producto_id } = req.body;
+    const { comprador_id: compradorBody, vendedor_id: vendedorBody } = req.body;
+
 
     if (!producto_id) { return res.status(400).json({ ok: false, mensaje: "No se ha podido obtener la id del producto." }) };
 
@@ -26,9 +28,15 @@ async function startPurchase(req, res, next) {
 
     if (!producto) { return res.status(400).json({ ok: false, mensaje: "No se ha podido encontrar el producto" }) };
 
+    if ((compradorBody && compradorBody !== comprador_id) ||
+      (vendedorBody && vendedorBody !== producto.vendedor_id)) {
+      return res.status(403).json({ ok: false, mensaje: "Los usuarios no coinciden." });
+    }
+
     if (producto.vendedor_id === comprador_id) { return res.status(400).json({ ok: false, mensaje: "No puedes comprar tu propio producto." }) };
 
     if (producto.estado_publi !== "activo") { return res.status(400).json({ ok: false, mensaje: "El producto no está disponible." }) }
+
 
     const compra = await createPurchase(comprador_id, producto.vendedor_id, producto);
 
@@ -218,8 +226,8 @@ async function generateInvoice(req, res, next) {
       return res.status(400).json({ ok: false, mensaje: "No puedes generar la factura si no has hecho la compra." })
     }
 
-    if(transaccion.estado !== "completada"){
-      return res.status(400).json({ok: false, mensaje: "Solo se pueden facturar transacciones completadas. "})
+    if (transaccion.estado !== "completada") {
+      return res.status(400).json({ ok: false, mensaje: "Solo se pueden facturar transacciones completadas. " })
     }
 
     const factura = await createInvoice(id, transaccion.precio_final);
@@ -267,6 +275,11 @@ async function confirmBarterOffer(req, res, next) {
       })
     }
 
+    //No puedes aceptar un trueque como compra.
+    if (transaccion.tipo !== "trueque") {
+      return res.status(400).json({ ok: false, mensaje: "No puedes hacer un intercambio para este producto." })
+    }
+
     transaccion.estado = "aceptada";
 
     await transaccion.save();
@@ -307,6 +320,10 @@ async function rejectBarterOffer(req, res, next) {
         ok: false,
         mensaje: "Esta oferta ya fue respondida."
       })
+    }
+
+    if (transaccion.tipo !== "trueque") {
+      return res.status(400).json({ ok: false, mensaje: "No puedes rechazar un trueque como una compra." });
     }
 
     transaccion.estado = "cancelada";
