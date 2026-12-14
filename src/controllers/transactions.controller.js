@@ -1,5 +1,5 @@
 const { Producto, Transaccion, PuntoEncuentro } = require('../models/asociaciones');
-const { 
+const {
   createBarter,
   buscarTransaccionPorId,
   asignarPuntoEncuentroATransaccion,
@@ -8,6 +8,8 @@ const {
   createInvoice,
   createPurchase
 } = require('../queries/transactions.queries');
+
+const { crearProducto } = require("../queries/product.queries");
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -114,10 +116,26 @@ async function rejectPurchase(req, res, next) {
 
 async function startBarterOffer(req, res, next) {
   try {
+    const { producto } = req.body;
+
+    if (!producto) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "No se ha encontrado el producto."
+      })
+    }
+
+    const productoTrueque = await crearProducto({
+      ...producto,
+      vendedor_id: req.usuario.usuario_id
+    });
 
 
-    
-
+    return res.status(201).json({
+      ok: true,
+      mensaje: "Se ha subido el producto a intercambiar correctamente.",
+      productoTrueque
+    })
 
 
   } catch (error) {

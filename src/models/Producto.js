@@ -42,7 +42,7 @@ const Producto = sequelize.define('Producto', {
   },
   latitud: {
     type: DataTypes.DECIMAL(10, 8),
-    allowNull: false, 
+    allowNull: true, 
     validate: {
       min: -90,
       max: 90
@@ -50,7 +50,7 @@ const Producto = sequelize.define('Producto', {
   },
   longitud: {
     type: DataTypes.DECIMAL(11, 8),
-    allowNull: false,
+    allowNull: true,
     validate: {
       min: -180,
       max: 180
