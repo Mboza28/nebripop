@@ -240,7 +240,7 @@ async function generateInvoice(req, res, next) {
 
     const factura = await createInvoice(transaccion_id, transaccion.precio_final);
 
-    return res.status(200).json({
+    return res.status(201).json({
       ok: true,
       mensaje: "La factura se ha generado con éxito",
       factura
