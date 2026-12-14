@@ -118,12 +118,7 @@ async function startBarterOffer(req, res, next) {
   try {
     const { producto } = req.body;
 
-    if (!producto) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: "No se ha encontrado el producto."
-      })
-    }
+    if (!producto) { return res.status(400).json({ ok: false, mensaje: "No se ha encontrado el producto." }) }
 
     const productoTrueque = await crearProducto({
       ...producto,
@@ -131,11 +126,7 @@ async function startBarterOffer(req, res, next) {
     });
 
 
-    return res.status(201).json({
-      ok: true,
-      mensaje: "Se ha subido el producto a intercambiar correctamente.",
-      productoTrueque
-    })
+    return res.status(201).json({ ok: true, mensaje: "Se ha subido el producto a intercambiar correctamente.", productoTrueque })
 
 
   } catch (error) {
@@ -160,7 +151,7 @@ async function createBarterOffer(req, res, next) {
     if (!producto_id || !producto_trueque_id) {
       return res.status(400).json({
         ok: false,
-        mensaje: "No se ha podido realizar dicha operación."
+        mensaje: "No se han recibido los id's de los pruductos."
       })
     }
 
@@ -168,21 +159,36 @@ async function createBarterOffer(req, res, next) {
     const producto = await Producto.findByPk(producto_id);
 
     // ¿el producto existe?
-    if (!producto) {
-      return res.status(404).json({
-        ok: false,
-        mensaje: "No se ha encontrado el producto que quieres comprar."
-      })
+    if (!producto) { return res.status(404).json({ ok: false, mensaje: "No se ha encontrado el producto que quieres obtener por el intercambio." }) }
+
+    const productoTrueque = await Producto.findByPk(producto_trueque_id);
+    if (!productoTrueque) { return res.status(404).json({ ok: false, mensaje: "No se ha encontrado el producto que quieres ofertar." }) }
+
+
+    //Verificar si el usuario que hace la petición es propietario del producto del que se ofreció el intercambio
+    if (req.usuario.usuario_id !== productoTrueque.vendedor_id) {
+      res.status(400).json({ ok: false, mensaje: "No eres el propietario del producto ofrecido" });
     }
 
-    //Una vez que ya identificamos el producto, accedemos al vendedor de dicho producto.
-    const vendedor_id = producto.vendedor_id;
+    
+    if (req.usuario.usuario_id == productoTrueque.vendedor_id) {
+      res.status(400).json({ ok: false, mensaje: "No puedes hacer un trueque contigo mismo." });
+    }
+
+    if (!producto.acepta_trueque) {
+      return res.status(400).json({ ok: false, mensaje: "Este producto no acepta trueques." });
+    }
+
+    if (producto.estado_publi !== activo || productoTrueque.estado_publi !== "activo") {
+      return res.status(400).json({ ok: false, mensaje: "El producto no está disponible." })
+    }
 
     //Crea un nuevo registro en la base de datos.
-    await createBarter(comprador_id, vendedor_id, producto_id, producto_trueque_id);
+    await createBarter(comprador_id, producto.vendedor_id, producto_id, producto_trueque_id);
 
     return res.status(200).json({
-      ok: true
+      ok: true,
+      mensaje: "Oferta de intercambio enviada."
     })
   } catch (error) {
     return next(error);
