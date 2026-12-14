@@ -28,6 +28,7 @@ async function startPurchase(req, res, next) {
 
     if (!producto) { return res.status(400).json({ ok: false, mensaje: "No se ha podido encontrar el producto" }) };
 
+    // Verificar si el comprador o vendedor que viene del body son los mismos antes de empezar una compra.
     if ((compradorBody && compradorBody !== comprador_id) ||
       (vendedorBody && vendedorBody !== producto.vendedor_id)) {
       return res.status(403).json({ ok: false, mensaje: "Los usuarios no coinciden." });
@@ -108,13 +109,22 @@ async function rejectPurchase(req, res, next) {
 
     const transaccion_id = req.params.id;
 
+    const transaccion = await Transaccion.findByPk(transaccion_id);
+
+    if(!transaccion){return res.status(400).json({ok:false, mensaje: "La transacción no existe."})}
+
+    if(transaccion.tipo !== "compra"){ return res.status(400).json({ok: false, mensaje: "No puedes rechazar un trueque como compra."})}
+
     //Sólo se puede cancelar si es el comprador quién rechaza la transacción.
     const [cancelada] = await Transaccion.update(
       { estado: "cancelada" },
       { where: { transaccion_id: transaccion_id, comprador_id: req.usuario.usuario_id, estado: "pendiente" } }
     )
 
-    if (cancelada === 0) { return res.status(400).json({ ok: false, mensaje: "No se puede cancelar la transacción" }) }
+    if (cancelada === 0) { return res.status(400).json({ ok: false, mensaje: "No se puede cancelar la transacción." }) }
+
+
+
 
     return res.status(200).json({ ok: true, mensaje: "La transacción se ha cancelado correctamente." })
 
