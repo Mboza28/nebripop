@@ -36,7 +36,7 @@ const Transaccion = sequelize.define('Transaccion', {
     allowNull: true,
   },
   estado: {
-    type: DataTypes.ENUM('pendiente', 'aceptada', 'en_curso', 'completada', 'cancelada'),
+    type: DataTypes.ENUM('pendiente', 'aceptada', 'en_curso', 'completada', 'cancelada', "reembolso_solicitado", "reembolsado", "en_disputa"),
     defaultValue: 'pendiente'
   },
   tracking_code: {
