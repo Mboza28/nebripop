@@ -10,6 +10,7 @@ async function createBarter(comprador_id, vendedor_id, producto_id, producto_tru
     producto_trueque_id: producto_trueque_id,
     tipo: "trueque",
     estado: "pendiente",
+    precio_final: 0
   })
 }
 

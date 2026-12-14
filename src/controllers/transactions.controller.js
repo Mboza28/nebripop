@@ -123,9 +123,6 @@ async function rejectPurchase(req, res, next) {
 
     if (cancelada === 0) { return res.status(400).json({ ok: false, mensaje: "No se puede cancelar la transacción." }) }
 
-
-
-
     return res.status(200).json({ ok: true, mensaje: "La transacción se ha cancelado correctamente." })
 
   } catch (error) {
@@ -184,7 +181,7 @@ async function createBarterOffer(req, res, next) {
     if (!productoTrueque) { return res.status(404).json({ ok: false, mensaje: "No se ha encontrado el producto que quieres ofertar." }) }
 
 
-    if (productoTrueque.vendedor_id === comprador_id) {
+    if (productoTrueque.vendedor_id != comprador_id) {
       return res.status(400).json({ ok: false, mensaje: "No eres el propietario del producto ofrecido" });
     }
 
