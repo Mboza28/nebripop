@@ -10,16 +10,20 @@ const {
 } = require('../queries/transactions.queries');
 
 const { crearProducto } = require("../queries/product.queries");
+const { formatNamedParameters } = require('sequelize/lib/sql-string');
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
 async function startPurchase(req, res, next) {
   try {
+
+
+
     const { comprador_id, vendedor_id, producto_id } = req.body;
 
     if (!comprador_id && !vendedor_id) {
-      res.status(401).json({
+      return res.status(400).json({
         ok: false,
         mensaje: "No se ha podido identificar los id's de los usuarios."
       })
@@ -28,16 +32,31 @@ async function startPurchase(req, res, next) {
     const producto = await Producto.findByPk(producto_id);
 
     if (!producto) {
-      res.status(400).json({
+      return res.status(400).json({
         ok: false,
         mensaje: "No se ha podido encontrar el producto."
       })
     }
 
+
+    if (vendedor_id === null || producto.vendedor_id === null) {
+      return res.status(400).json({ ok: false, mensaje: "XD" })
+    }
+
+    if (producto.vendedor_id !== vendedor_id) {
+      return res.status(400).json({ ok: false, mensaje: "El vendedor no coincide con el dueño del producto." })
+    }
+
+    if(producto.estado !== "activo"){
+      return res.status(400).json({ok: false, mensaje: "El producto no está disponible."})
+    }
+
+
     const compra = await createPurchase(comprador_id, vendedor_id, producto);
 
     return res.status(200).json({
       ok: true,
+      mensaje: "La compra se ha efectuado con éxito.",
       compra
     })
 
@@ -167,19 +186,19 @@ async function createBarterOffer(req, res, next) {
 
     //Verificar si el usuario que hace la petición es propietario del producto del que se ofreció el intercambio
     if (req.usuario.usuario_id !== productoTrueque.vendedor_id) {
-      res.status(400).json({ ok: false, mensaje: "No eres el propietario del producto ofrecido" });
+      return res.status(400).json({ ok: false, mensaje: "No eres el propietario del producto ofrecido" });
     }
 
-    
+
     if (req.usuario.usuario_id == productoTrueque.vendedor_id) {
-      res.status(400).json({ ok: false, mensaje: "No puedes hacer un trueque contigo mismo." });
+      return res.status(400).json({ ok: false, mensaje: "No puedes hacer un trueque contigo mismo." });
     }
 
     if (!producto.acepta_trueque) {
       return res.status(400).json({ ok: false, mensaje: "Este producto no acepta trueques." });
     }
 
-    if (producto.estado_publi !== activo || productoTrueque.estado_publi !== "activo") {
+    if (producto.estado_publi !== "activo" || productoTrueque.estado_publi !== "activo") {
       return res.status(400).json({ ok: false, mensaje: "El producto no está disponible." })
     }
 
@@ -190,6 +209,8 @@ async function createBarterOffer(req, res, next) {
       ok: true,
       mensaje: "Oferta de intercambio enviada."
     })
+
+    
   } catch (error) {
     return next(error);
   }
@@ -224,6 +245,7 @@ async function generateInvoice(req, res, next) {
 
     return res.status(201).json({
       ok: true,
+      mensaje: "La factura se ha generado con éxito",
       factura
     })
 
