@@ -1,4 +1,4 @@
-const { Producto, Transaccion, PuntoEncuentro } = require('../models/asociaciones');
+const { Producto, Transaccion, PuntoEncuentro, Valoracion } = require('../models/asociaciones');
 const {
   createBarter,
   buscarTransaccionPorId,
@@ -47,8 +47,8 @@ async function startPurchase(req, res, next) {
       return res.status(400).json({ ok: false, mensaje: "El vendedor no coincide con el dueño del producto." })
     }
 
-    if(producto.estado !== "activo"){
-      return res.status(400).json({ok: false, mensaje: "El producto no está disponible."})
+    if (producto.estado !== "activo") {
+      return res.status(400).json({ ok: false, mensaje: "El producto no está disponible." })
     }
 
 
@@ -210,7 +210,7 @@ async function createBarterOffer(req, res, next) {
       mensaje: "Oferta de intercambio enviada."
     })
 
-    
+
   } catch (error) {
     return next(error);
   }
@@ -456,6 +456,55 @@ async function linkMeetingPoint(req, res, next) {
       mensaje: 'Punto de encuentro vinculado a la transacción.',
       transaction: transaccionActualizada
     });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+async function classifyTransaction(req, res, next) {
+  try {
+
+    const transaccion_id = req.params.id;
+    const usuario_id = req.usuario.usuario_id;
+    const { comentario, puntuacion } = req.body;
+    const p = Number(puntuacion);
+
+    const transaccion = await Transaccion.findByPk(transaccion_id);
+    if (!transaccion) { return res.status(400).json({ ok: false, mensaje: "No se ha encontrado la transacción." }) };
+
+
+    const esComprador = transaccion.comprador_id == usuario_id;
+    const esVendedor = transaccion.vendedor_id == usuario_id;
+
+    if (!esComprador && !esVendedor) { return res.status(400).json({ ok: false, mensaje: "No puedes valorar esta transacción." }) }
+
+    if (transaccion.estado !== "completada") { return res.status(400).json({ ok: false, mensaje: "Sólo se pueden valorar transacciones completadas." }) }
+
+    const valoracion = await Valoracion.create({
+      transaccion_id: transaccion.transaccion_id,
+      evaluado_id: transaccion.vendedor_id,
+      evaluador_id: transaccion.comprador_id,
+      comentario: comentario,
+      puntuacion: p,
+    })
+
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: "Se ha valorado la transacción con éxito.",
+      valoracion
+    })
+
+  } catch (error) {
+    return next(error);
+  }
+
+}
+
+async function requestRefund(req, res, next) {
+  try {
+
   } catch (error) {
     return next(error);
   }
