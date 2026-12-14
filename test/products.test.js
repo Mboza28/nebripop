@@ -348,7 +348,7 @@ function ids(list) {
       request(real.baseUrl, 'PATCH', `/api/products/${pPatch}`, {
         token: tokenSeller,
         body: { vendedor_id: third.id }
-      }), 200, async () => {
+      }), 400, async () => {
       const rows = await raw('SELECT vendedor_id FROM producto WHERE producto_id = ?', [pPatch]);
       if (!rows.length) return 'el producto desapareció';
       if (rows[0].vendedor_id !== seller.id) return 'vendedor_id cambiado a ' + rows[0].vendedor_id;
