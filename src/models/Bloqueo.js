@@ -9,13 +9,11 @@ const Bloqueo = sequelize.define('Bloqueo', {
   },
   usuario_id: {
     type: DataTypes.UUID,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   usuario_bloqueado_id: {
     type: DataTypes.UUID,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   motivo: {
     type: DataTypes.STRING(250),
@@ -29,6 +27,12 @@ const Bloqueo = sequelize.define('Bloqueo', {
 }, {
   tableName: 'Bloqueo',
   timestamps: false,
+  indexes: [{
+    unique: true,
+    fields: ['usuario_id', 'usuario_bloqueado_id']
+  },{
+    fields: ['usuario_bloqueado_id'] 
+  }]
 });
 
 module.exports = Bloqueo;

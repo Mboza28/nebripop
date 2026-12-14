@@ -9,11 +9,11 @@ const UsuarioLogro = sequelize.define('UsuarioLogro', {
   },
   usuario_id: {
     type: DataTypes.UUID,
-    allowNull: false,
+    allowNull: false
   },
   logro_id: {
     type: DataTypes.UUID,
-    allowNull: false,
+    allowNull: false
   },
   fecha_obtencion: {
     type: DataTypes.DATE,

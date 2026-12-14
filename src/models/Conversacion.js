@@ -9,8 +9,7 @@ const Conversacion = sequelize.define('Conversacion', {
     },
     comprador_id:{
         type: DataTypes.UUID,
-        allowNull: false,
-        unique: true
+        allowNull: false
     },
     vendedor_id:{
         type: DataTypes.UUID,
@@ -18,8 +17,7 @@ const Conversacion = sequelize.define('Conversacion', {
     },
     producto_id:{
         type: DataTypes.UUID,
-        allowNull: false,
-        unique: true
+        allowNull: false
     },
     creada_en:{
         type: DataTypes.DATE,
@@ -27,7 +25,13 @@ const Conversacion = sequelize.define('Conversacion', {
     },
 },{
     tableName: 'Conversacion',
-    timestamps: false
-});
+    timestamps: false,
+    indexes: [{
+        unique: true,
+        fields: ['comprador_id', 'producto_id']
+    },{ 
+        fields: ['producto_id'] 
+    }]
+})
 
 module.exports = Conversacion

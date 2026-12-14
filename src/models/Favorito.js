@@ -9,18 +9,16 @@ const Favorito = sequelize.define('Favorito', {
   },
   usuario_id: {
     type: DataTypes.UUID,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   producto_id: {
     type: DataTypes.UUID,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   creado_en: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
-    allowNull: false,
+    allowNull: false
   },
 }, {
   tableName: 'Favorito',

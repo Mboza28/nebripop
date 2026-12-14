@@ -62,8 +62,9 @@ const Producto = sequelize.define('Producto', {
   },
 },{
   tableName: 'Producto',
-  timestamps: false
-});
+  timestamps: false,
+  indexes:[{ fields: ['estado_publi'] }]
+})
 
 module.exports = Producto;
 

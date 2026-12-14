@@ -9,8 +9,7 @@ const ImagenProducto = sequelize.define('ImagenProducto', {
   },
   producto_id: {
     type: DataTypes.UUID,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   orden:{
     type: DataTypes.INTEGER,

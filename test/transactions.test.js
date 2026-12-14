@@ -185,9 +185,9 @@ function makePatchedApp() {
     });
     const tNonParticipant = await newTx({ comprador_id: buyer.id, vendedor_id: seller.id, producto_id: pReject });
 
-    const tInvoiceBuyer = await newTx({ comprador_id: buyer.id, vendedor_id: seller.id, producto_id: pReject });
-    const tInvoiceSeller = await newTx({ comprador_id: buyer.id, vendedor_id: seller.id, producto_id: pReject });
-    const tInvoiceThird = await newTx({ comprador_id: buyer.id, vendedor_id: seller.id, producto_id: pReject });
+    const tInvoiceBuyer = await newTx({ comprador_id: buyer.id, vendedor_id: seller.id, producto_id: pReject, precio: 100 });
+    const tInvoiceSeller = await newTx({ comprador_id: buyer.id, vendedor_id: seller.id, producto_id: pReject, precio: 100 });
+    const tInvoiceThird = await newTx({ comprador_id: buyer.id, vendedor_id: seller.id, producto_id: pReject, precio: 100 });
     const tInvoiceSelf = await newTx({
       comprador_id: buyer.id, vendedor_id: buyer.id, producto_id: pBuySelf, precio: 50
     });
@@ -677,10 +677,10 @@ function makePatchedApp() {
     // =====================================================================
     audit.section('Registro de rutas confirmPurchase / rejectPurchase');
 
-    await audit.check('PATCH /:id/confirmPruchase (typo actual) es accesible', () =>
+    await audit.check('PATCH /:id/confirmPruchase (typo) ya no existe', () =>
       request(real.baseUrl, 'PATCH', `/api/transactions/${tConfirmRoute}/confirmPruchase`, {
         token: tokenBuyer, body: { pago: 100 }
-      }), [200, 400]);
+      }), 404);
 
     await audit.check('PATCH /:id/confirmPurchase (nombre correcto) es accesible', () =>
       request(real.baseUrl, 'PATCH', `/api/transactions/${tConfirmRoute}/confirmPurchase`, {
