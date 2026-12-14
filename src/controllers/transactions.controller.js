@@ -77,9 +77,13 @@ async function confirmPurchase(req, res, next) {
 
     const pago = Number(req.body.pago); //Aseguramos que sea un número
 
-    if (!Number.isFinite(pago)) { return res.status(404).json({ ok: false, mensaje: "Importe no válido" }) }; //Verificamos si no es un string o cualquier otra cosa que no sea un número.
+    if (!Number.isFinite(pago)) { return res.status(400).json({ ok: false, mensaje: "Importe no válido" }) }; //Verificamos si no es un string o cualquier otra cosa que no sea un número.
 
     if (pago < Number(producto.precio)) { return res.status(400).json({ ok: false, mensaje: "Saldo insuficiente." }) }
+
+    //No puedes finalizar la compra como un trueque
+
+    if (transaccion.tipo != "compra") { return res.status(400).json({ ok: false, mensaje: "No puedes finizalizar una compra como trueque" }) };
 
     const [vendido] = await Producto.update(
       { estado_publi: "vendido" },
@@ -88,6 +92,7 @@ async function confirmPurchase(req, res, next) {
 
     if (vendido === 0) { return res.status(404).json({ ok: false, mensaje: "El producto ya no está disponible." }) }
 
+
     const [cerrada] = await Transaccion.update(
       { estado: "completada" },
       { where: { transaccion_id: transaccion_id, estado: "pendiente" } }
@@ -95,7 +100,10 @@ async function confirmPurchase(req, res, next) {
 
     if (cerrada === 0) { return res.status(404).json({ ok: false, mensaje: "No se ha podido cerrar la transacción." }) };
 
-    res.status(200).json({ ok: true, mensaje: "La transacción se ha realizado con éxito.", transaccion });
+    //Se recupera porque la transaccion que vive en la memoria no ha sido actualizada, asi que le pasamos la modificada de la base de datos.
+    const transaccionActualizada = await Transaccion.findByPk(transaccion_id);
+
+    res.status(200).json({ ok: true, mensaje: "La transacción se ha realizado con éxito.", transaccion: transaccionActualizada });
 
 
   } catch (error) {
@@ -215,16 +223,18 @@ async function generateInvoice(req, res, next) {
   try {
 
     const transaccion_id = req.params.id;
-
     const usuario_id = req.usuario.usuario_id;
-    if (!usuario_id) { return res.status(400).json({ ok: false, mensaje: "No se ha encontrado el id del usuario." }) };
 
     const transaccion = await Transaccion.findByPk(transaccion_id);
     if (!transaccion) {
       return res.status(404).json({ ok: false, mensaje: "La transacción no existe." })
     }
-  
-    if (transaccion.estado !== "completada") {
+
+    if (usuario_id != transaccion.comprador_id && usuario_id != transaccion.vendedor_id) {
+      return res.status(400).json({ ok: false, mensaje: "No participaste en esta transacción." })
+    }
+
+    if (transaccion.estado != "completada") {
       return res.status(400).json({ ok: false, mensaje: "Solo se pueden facturar transacciones completadas. " })
     }
 
