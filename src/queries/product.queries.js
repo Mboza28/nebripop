@@ -26,7 +26,7 @@ async function buscarProductosPorUsuario(usuarioId){
 
 const crearProducto = async (productoData) => {
   return await Producto.create({
-    nombre: productoData.nombre ?? productoData.nombreProducto,
+    titulo: productoData.titulo ?? productoData.nombreProducto,
     descripcion: productoData.descripcion ?? productoData.descripcionProducto,
     precio: productoData.precio ?? productoData.precioProducto,
     categoria_id: productoData.categoria_id ?? productoData.categoriaId,
