@@ -111,9 +111,9 @@ async function rejectPurchase(req, res, next) {
 
     const transaccion = await Transaccion.findByPk(transaccion_id);
 
-    if(!transaccion){return res.status(400).json({ok:false, mensaje: "La transacción no existe."})}
+    if (!transaccion) { return res.status(400).json({ ok: false, mensaje: "La transacción no existe." }) }
 
-    if(transaccion.tipo !== "compra"){ return res.status(400).json({ok: false, mensaje: "No puedes rechazar un trueque como compra."})}
+    if (transaccion.tipo !== "compra") { return res.status(400).json({ ok: false, mensaje: "No puedes rechazar un trueque como compra." }) }
 
     //Sólo se puede cancelar si es el comprador quién rechaza la transacción.
     const [cancelada] = await Transaccion.update(
@@ -181,7 +181,7 @@ async function createBarterOffer(req, res, next) {
     if (!productoTrueque) { return res.status(404).json({ ok: false, mensaje: "No se ha encontrado el producto que quieres ofertar." }) }
 
 
-    if (productoTrueque.vendedor_id != comprador_id) {
+    if (productoTrueque.vendedor_id !== comprador_id) {
       return res.status(400).json({ ok: false, mensaje: "No eres el propietario del producto ofrecido" });
     }
 
@@ -214,32 +214,23 @@ async function createBarterOffer(req, res, next) {
 async function generateInvoice(req, res, next) {
   try {
 
-    const { id } = req.params;
+    const transaccion_id = req.params.id;
 
     const usuario_id = req.usuario.usuario_id;
-
     if (!usuario_id) { return res.status(400).json({ ok: false, mensaje: "No se ha encontrado el id del usuario." }) };
 
-    const transaccion = await Transaccion.findByPk(id);
-
+    const transaccion = await Transaccion.findByPk(transaccion_id);
     if (!transaccion) {
-      return res.status(404).json({
-        ok: false,
-        mensaje: "La transacción no existe."
-      })
+      return res.status(404).json({ ok: false, mensaje: "La transacción no existe." })
     }
-
-    if (transaccion.comprador_id !== usuario_id && transaccion.vendedor_id !== usuario_id) {
-      return res.status(400).json({ ok: false, mensaje: "No puedes generar la factura si no has hecho la compra." })
-    }
-
+  
     if (transaccion.estado !== "completada") {
       return res.status(400).json({ ok: false, mensaje: "Solo se pueden facturar transacciones completadas. " })
     }
 
-    const factura = await createInvoice(id, transaccion.precio_final);
+    const factura = await createInvoice(transaccion_id, transaccion.precio_final);
 
-    return res.status(201).json({
+    return res.status(200).json({
       ok: true,
       mensaje: "La factura se ha generado con éxito",
       factura
