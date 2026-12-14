@@ -29,10 +29,10 @@ router.put('/barter', verifyToken, startBarterOffer)
 router.put('/:id/meeting-point', verifyToken, linkMeetingPoint);
 
 //confirmar compra
-router.patch(':id/confirmPruchase', verifyToken, validateUUID, confirmPurchase)
+router.patch('/:id/confirmPurchase', verifyToken, validateUUID, confirmPurchase)
 
 //rechazar compra
-router.patch(':id/rejectPurchase', verifyToken, validateUUID, rejectPurchase)
+router.patch('/:id/rejectPurchase', verifyToken, validateUUID, rejectPurchase)
 
 //Oferta de intercambio
 router.post('/barter/offer', verifyToken, createBarterOffer)
