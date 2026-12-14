@@ -6,7 +6,6 @@ const Factura = sequelize.define('Factura', {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
         primaryKey: true
-
     },
     transaccion_id:{
         type: DataTypes.UUID,
