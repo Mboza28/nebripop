@@ -15,10 +15,10 @@ const {
 
 async function seed() {
   try {
-    await sequelize.authenticate();
+    await sequelize.authenticate(); //Comprueba si la base de datos puede conectarse y autenticarse correctamente contra la bbdd configurada.
     console.log('Conexión a la base de datos establecida.');
 
-    await sequelize.sync();
+    await sequelize.sync(); // Irá a la estructura de la base de datos y verificará si las tablas de la base de datos están creadas.
     console.log('Tablas sincronizadas.');
 
     const usuariosExistentes = await Usuario.count();
@@ -27,6 +27,8 @@ async function seed() {
       return;
     }
 
+
+    //El sequelize.transaction() hace que si existe algún error al crear un registro, deshace lo que creó para que no hayan registros vacios en la base de datos.
     const resultado = await sequelize.transaction(async (t) => {
       const vendedor = await Usuario.create({
         email: 'ana.vendedora@nebripop.com',

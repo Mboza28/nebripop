@@ -18,7 +18,7 @@ async function startPurchase(req, res, next) {
   try {
 
     const comprador_id = req.usuario.usuario_id;
-    const { producto_id } = req.body;
+    const { producto_id } = req.body || {};
     const { comprador_id: compradorBody, vendedor_id: vendedorBody } = req.body;
 
 
@@ -140,7 +140,7 @@ async function rejectPurchase(req, res, next) {
 
 async function startBarterOffer(req, res, next) {
   try {
-    const { producto } = req.body;
+    const { producto } = req.body || {};
 
     if (!producto) { return res.status(400).json({ ok: false, mensaje: "No se ha encontrado el producto." }) }
 
@@ -417,7 +417,7 @@ async function viewTransactionsDetails(req, res, next) {
 async function linkMeetingPoint(req, res, next) {
   try {
     const { id } = req.params;
-    const { punto_encuentro_id } = req.body;
+    const { punto_encuentro_id } = req.body || {};
     const usuarioId = req.usuario.usuario_id;
 
     if (!UUID_REGEX.test(id) || !punto_encuentro_id || !UUID_REGEX.test(punto_encuentro_id)) {
@@ -473,7 +473,7 @@ async function classifyTransaction(req, res, next) {
 
     const transaccion_id = req.params.id;
     const usuario_id = req.usuario.usuario_id;
-    const { comentario, puntuacion } = req.body;
+    const { comentario, puntuacion } = req.body || {};
     const p = Number(puntuacion);
 
     const transaccion = await Transaccion.findByPk(transaccion_id);
